@@ -1,0 +1,24 @@
+{
+  "name": "blind-date-live",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blind Date Live — plateforme camerounaise de rencontres, jeux et lives (PWA).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

@@ -1,0 +1,23 @@
+# Dépendances et builds
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Secrets et environnements locaux (jamais dans Git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs et fichiers temporaires
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
