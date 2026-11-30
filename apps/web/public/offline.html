@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#5F0392" />
+    <title>Hors connexion — Blind Date Live</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(160deg, #fce4fc, #e4bdf6);
+        color: #481655;
+        font-family: Arial, sans-serif;
+        text-align: center;
+      }
+
+      main {
+        width: min(100%, 420px);
+        padding: 36px 24px;
+        border-radius: 28px;
+        background: rgb(255 255 255 / 80%);
+        box-shadow: 0 10px 30px rgb(95 3 146 / 15%);
+      }
+
+      .heart {
+        font-size: 56px;
+      }
+
+      h1 {
+        margin: 16px 0 10px;
+        font-size: 26px;
+      }
+
+      p {
+        line-height: 1.7;
+      }
+
+      button {
+        min-height: 48px;
+        margin-top: 16px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 9999px;
+        background: #5f0392;
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="heart" aria-hidden="true">💜</div>
+      <h1>Vous êtes hors connexion</h1>
+      <p>
+        Votre connexion Internet semble interrompue. Retrouvez Blind Date Live dès que votre réseau
+        sera disponible.
+      </p>
+      <button type="button" onclick="window.location.reload()">Réessayer</button>
+    </main>
+  </body>
+</html>
