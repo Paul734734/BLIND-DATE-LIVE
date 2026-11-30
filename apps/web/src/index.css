@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-prune: #481655;
+  --color-coeur: #821685;
+  --color-violet-profond: #50007a;
+  --color-violet: #5f0392;
+  --color-violet-vif: #6f08a8;
+  --color-magenta: #c221d2;
+  --color-lavande: #e4bdf6;
+  --color-lavande-claire: #fce4fc;
+  --color-rose: #fccce4;
+  --color-succes: #16a34a;
+  --color-succes-doux: #dcfce7;
+  --color-erreur: #ba1c55;
+  --color-erreur-doux: #fde4ec;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-carte: 1.5rem;
+  --radius-bouton: 9999px;
+
+  --shadow-doux: 0 10px 30px -10px rgb(95 3 146 / 0.35);
+  --shadow-carte: 0 8px 24px -8px rgb(95 3 146 / 0.25);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    color: var(--color-prune);
+    background-image: linear-gradient(160deg, var(--color-lavande-claire), var(--color-lavande));
+    background-attachment: fixed;
+  }
+}
