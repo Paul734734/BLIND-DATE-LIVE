@@ -1,3 +1,5 @@
+import { Logo } from './components/Logo';
+
 const palette = [
   { nom: 'prune', classe: 'bg-prune' },
   { nom: 'coeur', classe: 'bg-coeur' },
@@ -15,6 +17,7 @@ const palette = [
 export function App() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
+      <Logo className="mb-6 h-20 w-auto" />
       <h1 className="text-4xl font-extrabold leading-tight">
         Trouvez l’amour, <span className="text-magenta">vivez l’aventure !</span>
       </h1>

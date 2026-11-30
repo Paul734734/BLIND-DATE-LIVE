@@ -19,7 +19,8 @@
     "infra:logs": "docker compose logs -f",
     "dev": "npm run dev -w @bdl/web",
     "build": "npm run build -w @bdl/web",
-    "typecheck": "npm run typecheck -w @bdl/web"
+    "typecheck": "npm run typecheck -w @bdl/web",
+    "logos": "bash scripts/build-logos.sh"
   },
   "devDependencies": {
     "prettier": "^3.10.1"
