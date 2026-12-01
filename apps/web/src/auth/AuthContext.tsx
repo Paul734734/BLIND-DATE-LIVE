@@ -1,40 +1,12 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 import { ApiError, apiRequest } from '../lib/api';
-
-export type AuthUser = {
-  id: string;
-  phone: string;
-  firstName: string | null;
-  role: string;
-  status: string;
-  city?: string | null;
-  birthDate?: string | null;
-};
-
-type AuthResponse = {
-  accessToken: string;
-  user: AuthUser;
-};
-
-type AuthContextValue = {
-  user: AuthUser | null;
-  accessToken: string | null;
-  isReady: boolean;
-  setSession: (session: AuthResponse) => void;
-  clearSession: () => void;
-  refreshSession: () => Promise<AuthResponse>;
-  logout: () => Promise<void>;
-};
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthResponse, type AuthUser } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -106,12 +78,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth doit être utilisé dans AuthProvider.');
-  }
-  return context;
 }
