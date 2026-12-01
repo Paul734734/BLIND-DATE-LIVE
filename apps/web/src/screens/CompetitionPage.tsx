@@ -146,7 +146,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
 
   return (
     <section className="mx-auto max-w-6xl py-7 sm:py-10">
-      <div className="rounded-cadre bg-gradient-to-r from-violet-nuit to-violet-halo p-6 text-white shadow-doux sm:p-9">
+      <div
+        className="rounded-cadre bg-gradient-to-r from-violet-nuit to-violet-halo p-6 text-white shadow-doux sm:p-9"
+      >
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-white/75">
           Compétition officielle
         </p>
@@ -161,12 +163,18 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
       </div>
 
       {error ? (
-        <div role="alert" className="mt-5 rounded-carte border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">
+        <div
+          role="alert"
+          className="mt-5 rounded-carte border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800"
+        >
           {error}
         </div>
       ) : null}
       {notice ? (
-        <div role="status" className="mt-5 rounded-carte border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+        <div
+          role="status"
+          className="mt-5 rounded-carte border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800"
+        >
           {notice}
         </div>
       ) : null}
@@ -202,15 +210,23 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-ink">Défis ouverts</h2>
-              <p className="mt-1 text-sm text-ink-doux">Les règles et le calendrier sont publiés avant participation.</p>
+              <p className="mt-1 text-sm text-ink-doux">
+                Les règles et le calendrier sont publiés avant participation.
+              </p>
             </div>
-            <button type="button" onClick={() => void load()} className="min-h-11 rounded-full border border-violet/20 px-4 text-sm font-bold text-violet hover:bg-white">
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="min-h-11 rounded-full border border-violet/20 px-4 text-sm font-bold text-violet hover:bg-white"
+            >
               Actualiser
             </button>
           </div>
 
           {loading ? (
-            <p className="rounded-carte bg-white/80 p-6 text-sm text-ink-doux">Chargement des défis…</p>
+            <p className="rounded-carte bg-white/80 p-6 text-sm text-ink-doux">
+              Chargement des défis…
+            </p>
           ) : challenges.length === 0 ? (
             <p className="rounded-carte bg-white/80 p-6 text-sm text-ink-doux">
               Aucun défi ouvert pour le moment. Les prochains défis officiels apparaîtront ici.
@@ -218,7 +234,10 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
           ) : (
             <div className="grid gap-4">
               {challenges.map((challenge) => (
-                <article key={challenge.id} className="rounded-carte border border-white/80 bg-white/90 p-5 shadow-carte">
+                <article
+                  key={challenge.id}
+                  className="rounded-carte border border-white/80 bg-white/90 p-5 shadow-carte"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-tag px-3 py-1 text-xs font-bold text-violet">
                       {TYPE_LABELS[challenge.type]}
@@ -231,7 +250,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                   </div>
                   <h3 className="mt-3 text-lg font-extrabold text-ink">{challenge.title}</h3>
                   {challenge.description ? (
-                    <p className="mt-2 text-sm leading-relaxed text-ink-doux">{challenge.description}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-doux">
+                      {challenge.description}
+                    </p>
                   ) : null}
                   <p className="mt-3 text-xs font-semibold text-ink-doux">
                     Clôture : {formaterDate(challenge.closesAt)}
@@ -260,7 +281,10 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                     </p>
                   ) : (
                     <div className="mt-4">
-                      <label htmlFor={`response-${challenge.id}`} className="mb-2 block text-sm font-bold text-ink">
+                      <label
+                        htmlFor={`response-${challenge.id}`}
+                        className="mb-2 block text-sm font-bold text-ink"
+                      >
                         Votre réponse
                       </label>
                       <textarea
@@ -269,7 +293,10 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                         maxLength={5000}
                         value={responses[challenge.id] ?? ''}
                         onChange={(event) =>
-                          setResponses((current) => ({ ...current, [challenge.id]: event.target.value }))
+                          setResponses((current) => ({
+                            ...current,
+                            [challenge.id]: event.target.value,
+                          }))
                         }
                         className="w-full rounded-carte border border-violet/20 bg-white p-3 text-sm text-ink outline-none focus:border-violet"
                         placeholder="Écrivez votre réponse…"
@@ -277,7 +304,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                       <button
                         type="button"
                         disabled={busyId === challenge.id || !responses[challenge.id]?.trim()}
-                        onClick={() => void submitResponse(challenge.participation!.id, challenge.id)}
+                        onClick={() =>
+                          void submitResponse(challenge.participation!.id, challenge.id)
+                        }
                         className="mt-3 min-h-11 w-full rounded-full bg-violet px-5 text-sm font-extrabold text-white transition hover:bg-violet-vif disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                       >
                         {busyId === challenge.id ? 'Envoi…' : 'Envoyer ma réponse'}
@@ -285,7 +314,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                     </div>
                   )}
                   {!progress?.couple ? (
-                    <p className="mt-2 text-xs text-ink-doux">Un couple actif est nécessaire pour participer.</p>
+                    <p className="mt-2 text-xs text-ink-doux">
+                      Un couple actif est nécessaire pour participer.
+                    </p>
                   ) : null}
                 </article>
               ))}
@@ -310,7 +341,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                     {entry.rank}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-ink">{entry.partners.join(' & ')}</p>
+                    <p className="truncate text-sm font-bold text-ink">
+                      {entry.partners.join(' & ')}
+                    </p>
                     <p className="text-xs text-ink-doux">{DIVISION_LABELS[entry.division]}</p>
                   </div>
                   <strong className="text-sm text-violet">{formaterNombre(entry.pch)} PCH</strong>
