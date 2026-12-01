@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { apiRequest } from '../lib/api';
+import { apiRequest } from '../../lib/api';
 
 type Props = {
   seasonId: string;
