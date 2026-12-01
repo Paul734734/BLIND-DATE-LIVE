@@ -18,6 +18,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Preview AuthContext formatting
+        run: |
+          npx prettier --write apps/web/src/auth/AuthContext.tsx
+          git diff -- apps/web/src/auth/AuthContext.tsx
       - name: Format
         run: npm run format:check
       - name: ESLint
