@@ -45,7 +45,10 @@ export async function apiRequest<T>(
       typeof payload === 'object' && payload !== null && 'message' in payload
         ? (payload.message as string | string[])
         : 'Une erreur est survenue. Réessayez.';
-    throw new ApiError(Array.isArray(message) ? message.join(' ') : String(message), response.status);
+    throw new ApiError(
+      Array.isArray(message) ? message.join(' ') : String(message),
+      response.status,
+    );
   }
 
   return payload as T;
