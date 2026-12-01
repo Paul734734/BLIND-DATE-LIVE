@@ -489,7 +489,7 @@ model ChallengeParticipation {
   status             ChallengeParticipationStatus @default(REGISTERED)
   scoreA             Int?                         @map("score_a")
   scoreB             Int?                         @map("score_b")
-  coupleScore        Int?                         @map("couple_score")
+  coupleScore        Float?                       @map("couple_score")
   participationValid Boolean                      @default(false) @map("participation_valid")
   objectiveAchieved  Boolean                      @default(false) @map("objective_achieved")
   victory            Boolean                      @default(false)
