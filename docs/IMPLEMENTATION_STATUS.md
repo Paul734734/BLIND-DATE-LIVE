@@ -11,8 +11,9 @@ Dernière revue : 1er décembre 2026.
 - Sprint 20 : profil membre modifiable, préférences privées et API sécurisée.
 - Sprint 21 : questionnaire adaptatif versionné, réponses privées, administration API et écran Matching.
 - Sprint 22 : scoring déterministe versionné, seuil 90 %, exclusions, propositions réciproques et formation atomique du couple.
+- Sprint 23 : espace couple, messagerie texte persistante, blocage/signalement, dissolution et notifications internes.
 
-**BLIND DATE LIVE n'est pas prêt pour une ouverture publique.** Aucun fournisseur SMS ni paiement n'est connecté. La banque officielle de questions doit encore être publiée par la Direction. Les pondérations de scoring doivent être configurées et publiées avant le premier cycle. La messagerie, les médias privés, les notifications push, les compétitions et l'administration visuelle restent à développer.
+**BLIND DATE LIVE n'est pas prêt pour une ouverture publique.** Aucun fournisseur SMS ni paiement n'est connecté. La banque officielle de questions doit encore être publiée par la Direction. Les pondérations de scoring doivent être configurées et publiées avant le premier cycle. Les pièces jointes photo/vocales, WebSocket, notifications push, compétitions, lives, cadeaux, finale et administration visuelle restent à développer.
 
 ## Phase 0 — Audit et cadrage : partiel
 
@@ -33,14 +34,15 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; final
 - Guards JWT/RBAC initiaux, liste/révocation de sessions et contrôle d'origine du refresh.
 - Client API frontend, récupération de session et access token conservé en mémoire.
 - Écrans PWA inscription, connexion, OTP, onboarding et espace membre avec données réelles.
-- Édition du profil : prénom/pseudonyme, ville, bio, intérêts, valeurs, habitudes, communication et attentes relationnelles.
-- Préférences de matching stockées séparément du profil et accessibles uniquement au membre.
-- Questionnaire versionné : brouillons, publication, archivage, types de questions, conditions adaptatives, sauvegarde et verrouillage après validation.
+- Édition du profil et préférences de matching privées.
+- Questionnaire versionné : brouillons, publication, archivage, types de questions, conditions adaptatives, sauvegarde et verrouillage.
 - API d'administration questionnaire réservée à Direction et Super Admin.
 - Scoring déterministe versionné : choix/booléen exact, Jaccard pour choix multiples, proximité linéaire pour échelles ; texte libre non scoré automatiquement.
 - Seuil cible 90 %, exclusions explicites, sélection sans doublon, réservations uniques, décisions réciproques et couple créé transactionnellement.
-- Identité de l'autre membre masquée avant acceptation mutuelle.
-- Journal d'audit sans contenu privé des réponses.
+- Conversations privées persistantes, messages texte, historique, accusés de lecture et contrôle du couple actif.
+- Blocage/déblocage, signalements, file de modération et dissolution du couple.
+- Notifications internes pour matching, formation du couple, messages et dissolution.
+- Journal d'audit sans contenu privé des réponses ni contenu des messages.
 
 ### Preuves CI
 
@@ -50,6 +52,7 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; final
 - Sprint 20 / PR #14 : CI frontend/backend réussie.
 - Sprint 21 / PR #15 : Prisma generate/validate, migrations, typecheck, tests HTTP et build réussis.
 - Sprint 22 / PR #16 : migrations, typecheck, tests unitaires et HTTP, build backend, lint, tests et build frontend réussis.
+- Sprint 23 / PR #17 : migration, typecheck, tests HTTP couple/sécurité, build backend, lint, tests et build frontend réussis.
 
 ### Restant
 
@@ -58,8 +61,10 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; final
 - Faire rédiger et publier la banque officielle de questions par la Direction.
 - Configurer et publier les pondérations officielles du scoring.
 - Ajouter le stockage privé des photos et médias.
+- Remplacer le polling chat de 5 secondes par WebSocket si nécessaire après recette.
+- Activer les notifications push après configuration VAPID/fournisseur.
 - Compléter les sections publiques et tous les écrans membres selon les maquettes.
-- Construire l'interface visuelle du back-office ; les administrations questionnaire et scoring sont actuellement disponibles par API.
+- Construire l'interface visuelle du back-office ; les administrations questionnaire, scoring et modération sont actuellement disponibles par API.
 - Ajouter les permissions fines, vérification d'identité renforcée, support et recours.
 - Tester le build d'image API, les parcours navigateur, l'installation PWA, l'offline réel et Lighthouse sur appareils modestes.
 - Vérifier visuellement les largeurs 320, 390, 768, 1024, 1280 et 1920 px.
@@ -70,17 +75,19 @@ Les offres et règles sont documentées. Restent commandes, adaptateurs CamPay/M
 
 ## Phase 3 — Matching : moteur V1 livré, recette métier restante
 
-Présent : préférences privées, questionnaire adaptatif versionné, scoring déterministe 0–100, seuil 90 %, exclusions explicites, propositions sans doublon, acceptation/refus réciproques et création atomique du couple.
+Présent : préférences privées, questionnaire adaptatif versionné, scoring déterministe 0–100, seuil 90 %, exclusions, propositions sans doublon, acceptation/refus réciproques et création atomique du couple.
 
-Restant : publication de la banque officielle de questions, configuration des pondérations par la Direction, recette métier du scoring sur des cas représentatifs, cycle d'exploitation et règles de dissolution du couple.
+Restant : publication de la banque officielle de questions, configuration des pondérations par la Direction, recette métier du scoring sur des cas représentatifs et cycle d'exploitation.
 
-## Phase 4 — Espace couple : à développer
+## Phase 4 — Espace couple : socle livré
 
-Restent le profil couple, invitation/dissolution, messagerie privée temps réel, médias privés, blocage, signalement, notifications et contrôles d'accès.
+Présent : couple actif, conversation privée, messages texte, accusés de lecture, blocage, signalement, revue de signalements, dissolution et notifications internes.
+
+Restant : photos et vocaux via stockage privé, WebSocket, notifications push et recette opérationnelle complète.
 
 ## Phase 5 — Compétitions : non commencé
 
-Restent les défis versionnés, auto-évaluation serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications.
+Restent les défis versionnés, auto-évaluation serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications. Les règles détaillées du cahier des charges doivent être reprises sans approximation.
 
 ## Phase 6 — Lives, votes et cadeaux : non commencé
 
@@ -113,4 +120,4 @@ Voir `docs/ACCESS_REQUIREMENTS.md`. Aucun secret ne doit être transmis dans une
 
 ## Prochain chantier recommandé
 
-**Sprint 23 — Espace couple et messagerie privée.** Conversations persistantes, messages texte, lecture, blocage, signalement, dissolution du couple et notifications internes. Les pièces jointes photo et vocales seront préparées pour le stockage privé qui sera raccordé lors de la phase d'intégration externe.
+**Sprint 24 — Compétitions et progression.** Reprendre les règles détaillées du cahier des charges pour défis, validations serveur, XP/PCH/PCS, classements, divisions, départages et qualifications avant toute implémentation.
