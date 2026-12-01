@@ -321,8 +321,11 @@ export class CompetitionService {
       },
     });
     if (!participation) throw new NotFoundException('Participation introuvable.');
-    if (participation.status === ChallengeParticipationStatus.VALIDATED ||
-        participation.status === ChallengeParticipationStatus.REJECTED) {
+    if (
+      participation.status === ChallengeParticipationStatus.VALIDATED ||
+      participation.status === ChallengeParticipationStatus.REJECTED ||
+      participation.status === ChallengeParticipationStatus.VOIDED
+    ) {
       throw new ConflictException('Cette participation a déjà été évaluée.');
     }
     if (participation.challenge.season.status !== CompetitionSeasonStatus.ACTIVE) {
@@ -356,7 +359,8 @@ export class CompetitionService {
       const successThreshold = rubric.successThreshold;
       const victoryThreshold = rubric.victoryThreshold;
       if (typeof successThreshold !== 'number' || typeof victoryThreshold !== 'number' ||
-          successThreshold < 0 || victoryThreshold > 100 || successThreshold > victoryThreshold) {
+          successThreshold < 0 || successThreshold > 100 || victoryThreshold < 0 ||
+          victoryThreshold > 100 || successThreshold > victoryThreshold) {
         throw new ConflictException('Le barème individuel publié est incomplet ou invalide.');
       }
       coupleScore = (scoreA + scoreB) / 2;
@@ -506,8 +510,11 @@ export class CompetitionService {
       throw new ConflictException('La saison doit être active.');
     }
     const periodKey = weekKey ?? getDoualaWeekKey(new Date());
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(periodKey)) {
-      throw new BadRequestException('La semaine doit être au format YYYY-MM-DD.');
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(periodKey) ||
+      getDoualaWeekKey(new Date(`${periodKey}T12:00:00+01:00`)) !== periodKey
+    ) {
+      throw new BadRequestException('La semaine doit être le lundi au format YYYY-MM-DD.');
     }
     const couple = await this.prisma.couple.findFirst({
       where: {
