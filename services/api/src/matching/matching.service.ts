@@ -9,6 +9,7 @@ import {
   CoupleStatus,
   MatchProposalStatus,
   MatchingScoringStatus,
+  NotificationType,
   Prisma,
   QuestionnaireStatus,
 } from '@prisma/client';
@@ -138,6 +139,19 @@ export class MatchingService {
     const definition = questionnaireVersion.definition as unknown as QuestionnaireDefinition;
     const weights = scoringVersion.categoryWeights as Record<string, number>;
     const candidates: Array<{ userAId: string; userBId: string; score: number; pairKey: string }> = [];
+    const memberIds = users.map((user) => user.id);
+    const blocks = memberIds.length
+      ? await this.prisma.userBlock.findMany({
+          where: {
+            blockerId: { in: memberIds },
+            blockedId: { in: memberIds },
+          },
+          select: { blockerId: true, blockedId: true },
+        })
+      : [];
+    const blockedPairs = new Set(
+      blocks.map((block) => [block.blockerId, block.blockedId].sort().join(':')),
+    );
     let evaluatedPairs = 0;
 
     for (let i = 0; i < users.length; i += 1) {
@@ -153,6 +167,8 @@ export class MatchingService {
           continue;
         }
 
+        const pairKey = [left.id, right.id].sort().join(':');
+        if (blockedPairs.has(pairKey)) continue;
         evaluatedPairs += 1;
         const score = calculateCompatibility(definition, answersA, answersB, weights);
         if (score === null || score < scoringVersion.threshold) continue;
@@ -199,6 +215,15 @@ export class MatchingService {
               { userId: candidate.userAId, proposalId: proposal.id },
               { userId: candidate.userBId, proposalId: proposal.id },
             ],
+          });
+          await tx.notification.createMany({
+            data: [candidate.userAId, candidate.userBId].map((userId) => ({
+              userId,
+              type: NotificationType.MATCH_PROPOSAL,
+              title: 'Nouvelle proposition de matching',
+              body: `Une proposition de compatibilité de ${candidate.score} % vous attend.`,
+              payload: { proposalId: proposal.id },
+            })),
           });
         });
         reservedInRun.add(candidate.userAId);
@@ -307,12 +332,22 @@ export class MatchingService {
           throw new ConflictException('Un membre possède déjà un couple actif.');
         }
 
-        await tx.couple.create({
+        const couple = await tx.couple.create({
           data: {
             proposalId,
             userAId: current.userAId,
             userBId: current.userBId,
           },
+        });
+        await tx.conversation.create({ data: { coupleId: couple.id } });
+        await tx.notification.createMany({
+          data: [current.userAId, current.userBId].map((memberId) => ({
+            userId: memberId,
+            type: NotificationType.COUPLE_FORMED,
+            title: 'Votre couple est formé',
+            body: 'Votre accord est réciproque. Votre espace couple est disponible.',
+            payload: { coupleId: couple.id },
+          })),
         });
         await tx.matchProposal.update({
           where: { id: proposalId },

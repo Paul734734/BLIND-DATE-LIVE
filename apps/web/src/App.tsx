@@ -3,6 +3,8 @@ import { AuthFlowPage } from './screens/AuthFlowPage';
 import { MemberHome } from './screens/MemberHome';
 import { ProfileSettingsPage } from './screens/ProfileSettingsPage';
 import { QuestionnairePage } from './screens/QuestionnairePage';
+import { CouplePage } from './screens/CouplePage';
+import { NotificationsPage } from './screens/NotificationsPage';
 import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
@@ -38,6 +40,7 @@ const ROUTES_MEMBRES = new Set([
   'evenements',
   'classement',
   'couple',
+  'notifications',
   'abonnement',
   'parametres',
   'profil',
@@ -109,6 +112,10 @@ export function App() {
               />
             ) : cle === 'matching' ? (
               <QuestionnairePage />
+            ) : cle === 'couple' || cle === 'messages' ? (
+              <CouplePage />
+            ) : cle === 'notifications' ? (
+              <NotificationsPage />
             ) : cle === 'profil' ? (
               <ProfileSettingsPage />
             ) : (

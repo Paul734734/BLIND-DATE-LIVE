@@ -11,6 +11,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
 import { MatchingModule } from './matching/matching.module';
+import { CoupleModule } from './couple/couple.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { MatchingModule } from './matching/matching.module';
     ProfilesModule,
     QuestionnaireModule,
     MatchingModule,
+    CoupleModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

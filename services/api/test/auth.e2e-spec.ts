@@ -39,6 +39,11 @@ describe('Identity HTTP flow', () => {
   });
 
   beforeEach(async () => {
+    await prisma.message.deleteMany();
+    await prisma.conversation.deleteMany();
+    await prisma.notification.deleteMany();
+    await prisma.userReport.deleteMany();
+    await prisma.userBlock.deleteMany();
     await prisma.couple.deleteMany();
     await prisma.matchingReservation.deleteMany();
     await prisma.matchProposal.deleteMany();
@@ -498,6 +503,60 @@ describe('Identity HTTP flow', () => {
       .set('Authorization', `Bearer ${memberOneAccess}`)
       .expect(200);
     expect(couple.body.partner.firstName).toBe('Samuel');
+
+    const sent = await request(server())
+      .post('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ content: 'Bonjour, comment allez-vous ?' })
+      .expect(201);
+    expect(sent.body.content).toBe('Bonjour, comment allez-vous ?');
+
+    const received = await request(server())
+      .get('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .expect(200);
+    expect(received.body.messages).toHaveLength(1);
+    expect(received.body.messages[0].readAt).toBeTruthy();
+
+    await request(server())
+      .post('/api/v1/safety/blocks')
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .send({ userId: memberOneId, reason: 'Test block' })
+      .expect(201);
+
+    await request(server())
+      .post('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ content: 'Message après blocage' })
+      .expect(403);
+
+    const report = await request(server())
+      .post('/api/v1/safety/reports')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({
+        userId: memberTwoId,
+        category: 'OTHER',
+        description: 'Signalement de vérification du parcours de modération.',
+      })
+      .expect(201);
+
+    await request(server())
+      .patch(`/api/v1/admin/safety/reports/${report.body.id}`)
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .send({ status: 'RESOLVED', resolution: 'Revue terminée.' })
+      .expect(200);
+
+    await request(server())
+      .post('/api/v1/couples/me/dissolve')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ confirm: true })
+      .expect(201);
+
+    const dissolved = await request(server())
+      .get('/api/v1/couples/me')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(200);
+    expect(dissolved.body).toEqual({});
 
     const remainingProposals = await request(server())
       .get('/api/v1/matching/proposals')

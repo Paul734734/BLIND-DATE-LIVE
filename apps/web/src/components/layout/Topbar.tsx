@@ -45,6 +45,9 @@ export function Topbar({ nom, avatar, notificationsNonLues = false, onRecherche 
         <button
           type="button"
           aria-label="Notifications"
+          onClick={() => {
+            window.location.hash = '#notifications';
+          }}
           className="relative grid size-(--taille-tactile) cursor-pointer place-items-center rounded-bouton text-ink transition-colors duration-(--duree-rapide) hover:bg-white/60"
         >
           <Icon name="cloche" size={22} />
