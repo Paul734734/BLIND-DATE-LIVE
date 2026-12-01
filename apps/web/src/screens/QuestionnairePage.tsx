@@ -341,6 +341,14 @@ export function QuestionnairePage() {
         </p>
       ) : null}
 
+      {questionnaire?.completedAt ? (
+        <div className="mb-4 flex justify-end">
+          <Button variant="outline" compact onClick={() => void loadMatches()}>
+            Actualiser les propositions
+          </Button>
+        </div>
+      ) : null}
+
       {couple ? (
         <div className="mb-6 rounded-carte border border-violet/15 bg-gradient-to-r from-violet/10 to-magenta/10 p-5 shadow-carte sm:p-7">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet">
@@ -398,15 +406,10 @@ export function QuestionnairePage() {
       ))}
 
       {!couple && proposals.length === 0 && questionnaire?.completedAt ? (
-        <div className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-4 text-sm text-ink-doux">
-          <p>
-            Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
-            compte.
-          </p>
-          <Button variant="outline" compact className="mt-3" onClick={() => void loadMatches()}>
-            Actualiser mes propositions
-          </Button>
-        </div>
+        <p className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-3 text-sm text-ink-doux">
+          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
+          compte.
+        </p>
       ) : null}
 
       {error ? (
