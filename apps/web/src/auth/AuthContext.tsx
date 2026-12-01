@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApiError, apiRequest } from '../lib/api';
+import { ApiError, apiRequest, type ApiRequestOptions } from '../lib/api';
 import { AuthContext, type AuthResponse, type AuthUser } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -39,6 +39,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearSession, setSession]);
 
+  const request = useCallback(
+    async <T,>(path: string, options: ApiRequestOptions = {}): Promise<T> => {
+      let token = accessToken;
+      if (!token) {
+        token = (await refreshSession()).accessToken;
+      }
+
+      try {
+        return await apiRequest<T>(path, options, token);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 401) {
+          throw error;
+        }
+        token = (await refreshSession()).accessToken;
+        return apiRequest<T>(path, options, token);
+      }
+    },
+    [accessToken, refreshSession],
+  );
+
   const logout = useCallback(async () => {
     try {
       const session = await refreshSession();
@@ -67,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshSession]);
 
   const value = useMemo(
-    () => ({ user, accessToken, isReady, setSession, clearSession, refreshSession, logout }),
-    [user, accessToken, isReady, setSession, clearSession, refreshSession, logout],
+    () => ({ user, accessToken, isReady, setSession, clearSession, refreshSession, request, logout }),
+    [user, accessToken, isReady, setSession, clearSession, refreshSession, request, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
