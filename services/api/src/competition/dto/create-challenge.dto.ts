@@ -17,6 +17,9 @@ export class CreateChallengeDto {
   @IsEnum(ChallengeType)
   type!: ChallengeType;
 
+  @IsOptional()
+  isMain?: boolean;
+
   @IsDateString()
   opensAt!: string;
 
