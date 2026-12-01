@@ -38,3 +38,26 @@ export const DEMO_LIVE: LiveAVenir = { titre: 'Couples en Scène', quand: 'Ce so
 export const DEMO_EVENEMENTS = [
   { id: 'demo-1', titre: 'Défi Couple Express', quand: '5 déc. • 19h00' },
 ];
+
+export type Profil = {
+  prenom: string;
+  age: number;
+  ville: string;
+  distance?: string;
+  tags: string[];
+  apropos: string;
+  photo?: string;
+  enLigne?: boolean;
+  verifie?: boolean;
+};
+
+export const DEMO_PROFIL: Profil = {
+  prenom: 'Mélissa',
+  age: 22,
+  ville: 'Yaoundé',
+  distance: '1.2 km',
+  tags: ['Voyage', 'Musique', 'Gaming', 'Danse', 'Cuisine'],
+  apropos: 'Une fille simple, qui croit en l’amour vrai et qui adore les défis 💜',
+  enLigne: true,
+  verifie: true,
+};

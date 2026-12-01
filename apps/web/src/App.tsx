@@ -5,12 +5,14 @@ import { HomeHero } from './components/home/HomeHero';
 import { HomeHeroMobile } from './components/home/HomeHeroMobile';
 import { Home } from './screens/Home';
 import { Matching } from './screens/Matching';
+import { ProfileDetail } from './screens/ProfileDetail';
 import { AppShell } from './components/layout/AppShell';
 import { TabBar } from './components/layout/TabBar';
 import {
   DEMO_EVENEMENTS,
   DEMO_LIVE,
   DEMO_MEMBRE,
+  DEMO_PROFIL,
   DEMO_COMMUNAUTE,
   DEMO_STATISTIQUES,
   MODE_DEMO,
@@ -40,6 +42,8 @@ export function App() {
               <Home live={DEMO_LIVE} evenements={DEMO_EVENEMENTS} />
             ) : cle === 'matching' ? (
               <Matching />
+            ) : cle === 'profil' ? (
+              <ProfileDetail profil={DEMO_PROFIL} />
             ) : (
               <p className="text-ink-doux">Écran « {cle} » (démo)</p>
             )
