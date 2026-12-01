@@ -99,13 +99,13 @@ Restant : photos et vocaux via stockage privé, WebSocket, notifications push et
 - Classements hebdomadaire et saisonnier avec départages ; PCS est calculé comme la somme des PCH de la saison.
 - Divisions Bronze, Argent et Or ; cycle de deux semaines, minimum de trois défis validés, promotions et relégations selon les pourcentages du cahier.
 - Première interface membre connectée aux API pour défis, réponses, progression et classement hebdomadaire.
-- Console d'administration initiale : saisons, publication/activation/clôture, création/publication/fermeture de défis, consultation des réponses privées et validation des résultats.
+- Console d'administration initiale : saisons, publication/activation/clôture, création/publication/fermeture de défis, consultation des réponses privées, validation des résultats, attribution du bonus hebdomadaire et application des cycles de division.
 
 ### Restant avant clôture du sprint
 
 - CI complète verte sur le commit `08e3b0c` : format, lint, typecheck, tests et build frontend ; génération/validation Prisma, migrations, typecheck, tests et build backend. Toute modification ultérieure doit repasser la CI.
 - Ajouter des tests HTTP d'intégration couvrant inscription, double réponse, évaluation, anti-doublon, annulation et mouvements de division.
-- Compléter l'administration visuelle pour vainqueur du tournoi hebdomadaire, cycles de division, annulations et historique d'audit.
+- Ajouter l'annulation des résultats et la consultation visuelle de l'historique d'audit dans le back-office.
 - Finaliser les recettes de départage, les cas de frontière de semaine Africa/Douala et les égalités de division.
 - Intégrer les critères d'éligibilité au live après disponibilité du module d'abonnement ; aucun couple ne doit être annoncé éligible sans vérification de ses deux abonnements.
 - Vérifier les écrans sur les largeurs 320, 390, 768, 1024, 1280 et 1920 px.
