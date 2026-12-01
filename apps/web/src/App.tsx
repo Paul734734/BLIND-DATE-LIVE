@@ -6,6 +6,7 @@ import { QuestionnairePage } from './screens/QuestionnairePage';
 import { CouplePage } from './screens/CouplePage';
 import { NotificationsPage } from './screens/NotificationsPage';
 import { CompetitionPage } from './screens/CompetitionPage';
+import { CompetitionAdminPage } from './screens/CompetitionAdminPage';
 import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
@@ -45,6 +46,7 @@ const ROUTES_MEMBRES = new Set([
   'abonnement',
   'parametres',
   'profil',
+  'admin-competition',
 ]);
 
 const ROUTES_AUTH = new Set(['inscription', 'connexion', 'verification', 'onboarding']);
@@ -119,6 +121,8 @@ export function App() {
               <NotificationsPage />
             ) : cle === 'defis' || cle === 'classement' ? (
               <CompetitionPage classement={cle === 'classement'} />
+            ) : cle === 'admin-competition' ? (
+              <CompetitionAdminPage />
             ) : cle === 'profil' ? (
               <ProfileSettingsPage />
             ) : (
