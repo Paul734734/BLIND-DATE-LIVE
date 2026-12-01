@@ -106,6 +106,7 @@ enum ChallengeParticipationStatus {
   SUBMITTED
   VALIDATED
   REJECTED
+  VOIDED
 }
 
 enum CompetitionPointType {
