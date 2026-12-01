@@ -18,6 +18,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Preview Markdown formatting
+        run: npx prettier docs/ACCESS_REQUIREMENTS.md docs/IMPLEMENTATION_STATUS.md
       - name: Format
         run: npm run format:check
       - name: ESLint
