@@ -22,3 +22,10 @@ export const DEMO_COMMUNAUTE: Communaute = {
 export type Statistiques = { compatibilite?: string; couples?: string };
 
 export const DEMO_STATISTIQUES: Statistiques = { compatibilite: '98 %', couples: '+10K' };
+
+/** Membre fictif du mode démo (accueil connecté, coque tablette). */
+export const DEMO_MEMBRE = {
+  nom: 'Mélissa Nkou',
+  notificationsNonLues: true,
+  messagesNonLus: 3,
+};
