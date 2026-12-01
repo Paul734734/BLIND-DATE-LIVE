@@ -5,14 +5,19 @@ import { App } from './App';
 describe('Page d’accueil BLIND DATE LIVE', () => {
   it('affiche le logo et la navigation principale', () => {
     render(<App />);
-    expect(screen.getByAltText('Blind Date Live')).toBeInTheDocument();
+    expect(screen.getAllByAltText('Blind Date Live').length).toBeGreaterThan(0);
     expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toBeInTheDocument();
   });
 
   it('affiche le titre et les boutons de la section principale', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: /votre histoire/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /rejoindre l'aventure/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /découvrir le concept/i })).toBeInTheDocument();
+    // Deux mises en page (desktop et mobile) sont rendues ; le CSS n'en affiche qu'une.
+    expect(
+      screen.getAllByRole('heading', { level: 1, name: /trouvez l’amour, vivez l’aventure/i }),
+    ).toHaveLength(2);
+    for (const lien of screen.getAllByRole('link', { name: /^commencer/i })) {
+      expect(lien).toHaveAttribute('href', '#inscription');
+    }
+    expect(screen.getAllByRole('link', { name: /^découvrir/i }).length).toBeGreaterThan(0);
   });
 });

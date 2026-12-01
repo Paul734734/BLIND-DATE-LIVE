@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bdl-static-v1';
+const CACHE_NAME = 'bdl-static-v2';
 
 const PRECACHE_URLS = [
   '/',
@@ -53,7 +53,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          return await fetch(request);
+          const reponse = await fetch(request);
+          // Application monopage : on garde la dernière coquille HTML pour rouvrir hors ligne.
+          if (reponse.ok && reponse.type === 'basic') {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('/', reponse.clone());
+          }
+          return reponse;
         } catch {
           return (
             (await caches.match(request)) ||

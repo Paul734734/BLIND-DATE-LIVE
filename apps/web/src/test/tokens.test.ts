@@ -36,6 +36,9 @@ const PALETTE: Record<string, string> = {
   '--color-magenta': '#c71add',
   '--color-lavande': '#e4bdf6',
   '--color-surface': '#f6e4fe',
+  '--color-or': '#f8d068',
+  '--color-flamme': '#f86030',
+  '--color-verifie': '#3830e0',
   '--color-rose': '#fdcae6',
   '--color-succes': '#08c53d',
   '--color-succes-doux': '#cef1d2',
@@ -47,14 +50,8 @@ const PALETTE: Record<string, string> = {
   '--color-desactive': '#e5d2ee',
 };
 
-/**
- * Dette connue : classes Tailwind arbitraires (`rounded-[…]`, `shadow-[…]`) de l'ancienne page
- * d'accueil, à supprimer quand le hero est refait d'après la maquette (S06). Ce compteur ne peut
- * que baisser.
- */
-const LEGACY_ARBITRARY_CLASSES: Record<string, number> = {
-  '/src/components/home/HomeHero.tsx': 2,
-};
+/** Dette connue de classes Tailwind arbitraires de rayon / ombre : soldée au S06, doit rester vide. */
+const LEGACY_ARBITRARY_CLASSES: Record<string, number> = {};
 
 describe('design tokens', () => {
   it('inspecte bien les fichiers de src', () => {
