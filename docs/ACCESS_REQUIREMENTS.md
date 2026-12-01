@@ -7,6 +7,7 @@ Aucun secret ne doit être envoyé dans une conversation. Les clés seront ajout
 Décision à prendre : choisir un prestataire qui dessert réellement le Cameroun et permet l'envoi transactionnel OTP vers MTN et Orange.
 
 À obtenir auprès du prestataire choisi :
+
 - Compte professionnel vérifié et documentation API officielle.
 - Identifiants sandbox/test et, plus tard, identifiants production.
 - Sender ID ou nom d'expéditeur approuvé, si requis.
@@ -18,6 +19,7 @@ Ne pas acheter de crédits avant d'avoir comparé la couverture, les prix et les
 ## 2. Paiements Mobile Money — CamPay et Maviance
 
 Pour chaque prestataire retenu :
+
 - Compte marchand et dossier KYC de l'entreprise.
 - Accès sandbox, identifiant marchand et clés API de test.
 - Documentation officielle des signatures/webhooks et procédure de vérification serveur.
@@ -30,6 +32,7 @@ Documents d'entreprise généralement demandés par les prestataires : justifica
 ## 3. Stockage privé des photos, vocaux et médias
 
 Choisir un stockage objet compatible S3 (par exemple Cloudflare R2 ou AWS S3), puis préparer :
+
 - Compte projet, bucket privé, région et endpoint.
 - Access key et secret key dédiés à l'application.
 - Quotas, règles de rétention/suppression et configuration CORS.
@@ -38,6 +41,7 @@ Choisir un stockage objet compatible S3 (par exemple Cloudflare R2 ou AWS S3), p
 ## 4. Notifications push
 
 Créer un projet Firebase et préparer :
+
 - Configuration de l'application Web.
 - Clés Web Push/VAPID.
 - Compte de service serveur pour l'envoi FCM, conservé comme secret.
@@ -46,6 +50,7 @@ Créer un projet Firebase et préparer :
 ## 5. Hébergement et domaine de production
 
 À décider avant le déploiement :
+
 - Nom de domaine et accès DNS.
 - Hébergement HTTPS pour le frontend et l'API.
 - PostgreSQL managé avec sauvegardes/restauration.
@@ -56,6 +61,7 @@ Créer un projet Firebase et préparer :
 ## 6. Lives, influenceurs et opérations
 
 À préparer avant la phase Lives :
+
 - Compte TikTok officiel de la marque et liens de diffusion des événements.
 - Autorisations d'image/voix et consentements des participants.
 - Contrats et règles de commission des influenceurs.
@@ -64,6 +70,7 @@ Créer un projet Firebase et préparer :
 ## 7. Conformité et documents produit
 
 Avant ouverture au public :
+
 - Conditions générales et politique de confidentialité finalisées.
 - Politique de conservation, suppression et export des données.
 - Règles publiques des compétitions, votes, cadeaux et remboursements.
