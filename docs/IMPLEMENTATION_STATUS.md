@@ -1,8 +1,8 @@
 # État de réalisation
 
-Dernière revue : 1er décembre 2026, après livraison technique du sprint 17 sur la branche dédiée.
-Référence de livraison : PR #10, commit `84f4b8c9eafbc9137d65a147bed7eb9df767899e`.
-La PR attend son intégration dans `main` après les contrôles CI.
+Dernière revue : 1er décembre 2026.
+- Sprint 17 — PR #10 fusionnée dans `main` (fondations NestJS/Prisma).
+- Sprint 18 — PR #11, branche `sprint/18-identity-auth`, commit `acb1be6`, CI frontend/backend réussie ; intégration en attente.
 
 Ce document distingue les éléments présents dans le dépôt des fonctions réellement opérationnelles en production.
 
@@ -10,7 +10,9 @@ Ce document distingue les éléments présents dans le dépôt des fonctions ré
 
 Les sprints 01 à 16 du socle frontend sont intégrés dans `main`. La PWA possède une identité visuelle, une landing initiale, des composants de design system, des écrans de démonstration et des bases de navigation responsive.
 
-Le sprint 17 introduit un service NestJS, Prisma/PostgreSQL, une migration initiale, un endpoint de santé, les protections HTTP de base, Docker Compose et une CI backend. **La plateforme n'est toujours pas exploitable comme service de rencontres en production** : l'authentification, les paiements, le matching, la messagerie, les compétitions et l'administration métier restent à développer.
+Le sprint 17 a introduit un service NestJS, Prisma/PostgreSQL, une migration initiale, un endpoint de santé, les protections HTTP de base, Docker Compose et une CI backend.
+
+Le sprint 18 ajoute les premiers parcours d'identité backend : OTP abstrait, ticket d'inscription, contrôle 18+, consentements, JWT d'accès, refresh token rotatif en cookie HttpOnly, révocation de sessions, guards JWT/RBAC et tests HTTP avec PostgreSQL. **La plateforme n'est toujours pas exploitable comme service de rencontres en production** : le fournisseur SMS réel, les écrans PWA d'authentification, les paiements, le matching, la messagerie, les compétitions et l'administration métier restent à développer.
 
 ## État par phase
 
@@ -22,11 +24,26 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; consi
 
 ### Phase 1 — Socle et identité : partiel avancé
 
-Présent : monorepo npm, PWA React/TypeScript, logo, tokens, composants, landing, écrans Matching/Profil/Couple de démonstration, responsive de base, PostgreSQL 16, Redis 7 et CI frontend. Le sprint 17 ajoute `services/api` avec NestJS, configuration validée, Helmet, CORS explicite, ValidationPipe, rate limiting, Prisma 6, modèles utilisateur/rôles/états, journal d'audit, migration initiale, health check PostgreSQL, Dockerfile et service Compose.
+Présent :
+- Monorepo npm, PWA React/TypeScript, logo, tokens, composants, landing et écrans de démonstration.
+- PostgreSQL 16, Redis 7 et Docker Compose.
+- API NestJS versionnée `/api/v1`, Prisma 6 et migrations PostgreSQL.
+- Configuration stricte, Helmet, CORS, ValidationPipe et rate limiting.
+- OTP E.164 avec hash HMAC, expiration, tentatives, cooldown, quota journalier et rate limit IP.
+- Ticket d'inscription à usage unique, contrôle adulte, consentements et état de compte.
+- Sessions persistées, JWT d'accès court, refresh token opaque rotatif, cookie HttpOnly, détection de rejeu et révocation.
+- Déconnexion, consultation/révocation des sessions et guards JWT/RBAC initiaux.
 
-Preuves CI de la PR #10 : frontend (format, ESLint, TypeScript, tests, build et configuration Compose) réussi ; backend (installation, génération et validation Prisma, migration PostgreSQL, typecheck, 6 tests unitaires et build) réussi.
+Preuves CI :
+- Sprint 17, PR #10 fusionnée : frontend et backend réussis ; migration PostgreSQL, tests, typecheck et build réussis.
+- Sprint 18, PR #11 : frontend et backend terminés avec succès ; migration PostgreSQL, typecheck, build et 19 tests unitaires/HTTP réussis.
 
-Restant : exécuter et documenter le service API en environnement local/staging, tester les routes HTTP en intégration, valider visuellement aux largeurs 320–1920 px, finaliser les sections publiques et routes absentes, puis construire OTP, sessions, contrôle d'âge, profils, permissions et back-office initial.
+Restant :
+- Intégrer un véritable fournisseur SMS ; le mode local n'envoie aucun message et utilise le code de développement configuré.
+- Construire les écrans PWA d'inscription, OTP, connexion, onboarding, profil et gestion de session.
+- Tester visuellement aux largeurs 320–1920 px.
+- Compléter les permissions fines, la vérification d'identité renforcée selon le risque et les parcours support/recours.
+- Ajouter un lockfile dédié à `services/api` et tester le build de son image Docker.
 
 ### Phase 2 — Paiements : non commencé
 
@@ -54,7 +71,7 @@ Les règles de finale sont documentées. Restent les outils jury, la normalisati
 
 ### Phase 8 — Audit final et lancement : non commencé
 
-La CI frontend et backend existe. Restent les tests E2E, sécurité, charge, monitoring, sauvegardes/restauration, staging/production et recette complète.
+La CI frontend et backend existe. Restent les tests E2E complets, sécurité, charge, monitoring, sauvegardes/restauration, staging/production et recette complète.
 
 ### Phase 9 — Applications natives : hors V1
 
@@ -62,12 +79,13 @@ La PWA est le client initial. Les applications Android/iOS seront engagées apr�
 
 ## Preuves vérifiées
 
-- PR #10 : branche `sprint/17-api-foundations`, commit de code `3c6dfe9`, complété par les corrections de formatage et la couverture de test.
-- CI du dernier commit de la PR : jobs frontend et backend terminés avec succès.
-- Backend : Prisma Client généré ; schéma Prisma validé ; migration initiale appliquée sur PostgreSQL 16 ; typecheck, 6 tests unitaires et build NestJS réussis.
-- Frontend : format, ESLint, TypeScript, tests, build et `docker compose config --quiet` réussis.
-- La CI ne prouve pas encore un déploiement, un test navigateur, un build de conteneur API, ni un parcours HTTP de bout en bout.
-- Les écrans connectés visibles dans le frontend utilisent encore des données de démonstration ; ils ne constituent pas des parcours utilisateurs reliés à un serveur.
+- PR #10 fusionnée : socle NestJS/Prisma et migration initiale.
+- PR #11, commit `acb1be6` : jobs GitHub Actions frontend et backend en conclusion `success`.
+- Backend sprint 18 : Prisma generate/validate, migrations PostgreSQL 16, TypeScript, build et 19 tests réussis.
+- Tests HTTP : demande OTP, vérification, refus d'inscription mineure, inscription adulte, accès protégé, rotation et rejeu de refresh token, déconnexion et révocation.
+- Frontend : format, ESLint, TypeScript, tests, build et configuration Docker Compose réussis.
+- La CI ne prouve pas encore un déploiement, un test navigateur réel, un build d'image API ou l'envoi d'un SMS.
+- Les écrans frontend existants utilisent encore des données de démonstration ; ils ne constituent pas des parcours utilisateurs complets connectés à l'API.
 - Le fournisseur SMS, les comptes marchands Mobile Money et les identifiants de stockage objet ne sont pas encore configurés.
 
 ## Écarts frontend encore connus
@@ -89,4 +107,4 @@ La PWA est le client initial. Les applications Android/iOS seront engagées apr�
 
 ## Prochain chantier recommandé
 
-**Sprint 18 — identité et authentification.** Construire inscription par numéro, adaptateur SMS avec mode test isolé, OTP à durée limitée et usage unique, sessions sécurisées, contrôle d'âge adulte, consentements, profils initiaux et autorisation serveur par rôle. Le mode test OTP ne doit jamais être activable en production.
+**Sprint 19 — Authentification et onboarding PWA.** Connecter l'interface React à l'API, créer les écrans inscription/OTP/connexion, le stockage mémoire de l'access token, le refresh cookie, les routes protégées, l'onboarding profil et les états de compte, sans modifier la direction artistique de la maquette.
