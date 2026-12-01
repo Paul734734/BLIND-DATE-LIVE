@@ -43,8 +43,7 @@ const TYPE_LABELS = {
   AI_SURPRISE: 'Surprise',
 };
 
-const formaterNombre = (value: number) =>
-  new Intl.NumberFormat('fr-FR').format(value);
+const formaterNombre = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
 
 const formaterDate = (value: string) =>
   new Intl.DateTimeFormat('fr-FR', {
@@ -106,9 +105,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
       await load();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'L’inscription au défi a échoué.',
+        requestError instanceof Error ? requestError.message : 'L’inscription au défi a échoué.',
       );
     } finally {
       setBusyId(null);
@@ -135,9 +132,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
       await load();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'L’envoi de la réponse a échoué.',
+        requestError instanceof Error ? requestError.message : 'L’envoi de la réponse a échoué.',
       );
     } finally {
       setBusyId(null);
@@ -146,9 +141,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
 
   return (
     <section className="mx-auto max-w-6xl py-7 sm:py-10">
-      <div
-        className="rounded-cadre bg-gradient-to-r from-violet-nuit to-violet-halo p-6 text-white shadow-doux sm:p-9"
-      >
+      <div className="rounded-cadre bg-gradient-to-r from-violet-nuit to-violet-halo p-6 text-white shadow-doux sm:p-9">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-white/75">
           Compétition officielle
         </p>
@@ -156,9 +149,8 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
           {classement ? 'Classement hebdomadaire' : 'Défis & progression'}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/90">
-          Participez aux défis officiels, faites progresser votre couple et
-          gagnez des points selon le règlement. Les résultats sont validés par
-          le serveur.
+          Participez aux défis officiels, faites progresser votre couple et gagnez des points selon
+          le règlement. Les résultats sont validés par le serveur.
         </p>
       </div>
 
@@ -243,9 +235,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                       {TYPE_LABELS[challenge.type]}
                     </span>
                     {challenge.isMain ? (
-                      <span
-                        className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"
-                      >
+                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
                         Défi principal ×2
                       </span>
                     ) : null}
@@ -269,16 +259,12 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                       {busyId === challenge.id ? 'Inscription…' : 'Inscrire mon couple'}
                     </button>
                   ) : challenge.participation.status === 'VALIDATED' ? (
-                    <p
-                      className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"
-                    >
+                    <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
                       Résultat validé par l’équipe.
                     </p>
                   ) : challenge.participation.status === 'REJECTED' ||
                     challenge.participation.status === 'VOIDED' ? (
-                    <p
-                      className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800"
-                    >
+                    <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
                       Cette participation n’a pas été validée.
                     </p>
                   ) : challenge.participation.submittedByMe ? (
@@ -343,9 +329,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
             <ol className="mt-5 divide-y divide-violet/10">
               {ranking.slice(0, 10).map((entry) => (
                 <li key={entry.coupleId} className="flex items-center gap-3 py-3">
-                  <span
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-tag text-sm font-extrabold text-violet"
-                  >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tag text-sm font-extrabold text-violet">
                     {entry.rank}
                   </span>
                   <div className="min-w-0 flex-1">
