@@ -556,7 +556,12 @@ export class CompetitionService {
     if (!couple) return { xp: xp._sum.amount ?? 0, couple: null };
     const [weekly, season] = await Promise.all([
       this.prisma.competitionPointEntry.aggregate({
-        where: { coupleId: couple.id, pointType: CompetitionPointType.PCH, periodKey: getDoualaWeekKey(new Date()) },
+        where: {
+          coupleId: couple.id,
+          pointType: CompetitionPointType.PCH,
+          periodKey: getDoualaWeekKey(new Date()),
+          ...(activeSeason ? { seasonId: activeSeason.id } : {}),
+        },
         _sum: { amount: true },
       }),
       this.prisma.competitionPointEntry.aggregate({
