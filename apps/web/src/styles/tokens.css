@@ -1,34 +1,119 @@
+/*
+ * BLIND DATE LIVE — design tokens (source de vérité unique).
+ *
+ * Valeurs mesurées pixel par pixel sur la maquette de référence (design/template-ui.png,
+ * 1536×1024) puis validées lors de l'étape 0 (analyse maquette et cahier des charges). Elles ont ±3 à 5 niveaux d'écart
+ * par canal à cause des dégradés de l'image. Les tailles de texte sont des estimations (planche
+ * réduite à ≈ 0,53) à confirmer aux sprints S06 et S08.
+ *
+ * Règle : aucune couleur, aucun rayon, aucune ombre en dur hors de ce fichier
+ * (vérifié par src/test/tokens.test.ts).
+ *
+ * `@theme static` : Tailwind génère les utilitaires (bg-violet, rounded-carte, shadow-doux…)
+ * ET expose toutes les variables CSS, même celles qu'aucune classe n'utilise encore.
+ */
+
+@theme static {
+  /* Aucune couleur par défaut de Tailwind : seules celles de la maquette existent. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+
+  /* Texte */
+  --color-ink: #14002b; /* titres et texte courant (quasi noir violet) */
+  --color-ink-doux: #3b2850; /* libellés d'onglets inactifs */
+  --color-texte-doux: #7e6092; /* sous-titres de cartes */
+
+  /* Marque (logo) */
+  --color-prune: #481655;
+  --color-coeur: #821685;
+
+  /* Violets */
+  --color-violet-nuit: #3f0268; /* début du dégradé du bandeau Live */
+  --color-violet-profond: #50007a; /* navigation active, écran de chargement */
+  --color-violet: #5f0392; /* boutons principaux */
+  --color-violet-vif: #6d0aa8; /* survol, bouton en chargement */
+  --color-violet-clair: #7817b3; /* reflet des boutons principaux (desktop) */
+  --color-violet-carte: #8c1cb7; /* carte Premium / VIP */
+  --color-violet-halo: #9247f6; /* fin du dégradé du bandeau Live */
+  --color-magenta: #c71add; /* accent des titres */
+  --color-halo: #ce5de0; /* halo lumineux de l'écran de chargement */
+
+  /* Surfaces lavande */
+  --color-lavande: #e4bdf6; /* fond de page */
+  --color-lavande-claire: #fce4fc;
+  --color-surface: #f6e4fe; /* hero, cartes */
+  --color-surface-douce: #f8edfa; /* fond de la coque tablette */
+  --color-tag: #edd0fc; /* fond des tags */
+  --color-en-ligne: #46274f; /* badge « En ligne » */
+
+  /* Rose */
+  --color-rose: #fdcae6; /* carte événement */
+
+  /* États */
+  --color-succes: #08c53d; /* icône */
+  --color-succes-doux: #cef1d2; /* fond */
+  --color-succes-bord: #9becbb;
+  --color-erreur: #d01160; /* icône */
+  --color-erreur-doux: #fdcde5; /* fond */
+  --color-live: #fc1d5f; /* badge LIVE */
+  --color-refus: #f52257; /* bouton refuser */
+  --color-desactive: #e5d2ee; /* fond */
+  --color-desactive-texte: #b39ac3;
+
+  /* Typographie */
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+
+  /* Estimations : 36–40 px à 390 px de large, 72–80 px à 1440 px (S06 / S08 les valident). */
+  --text-hero: clamp(2.25rem, 1.493rem + 3.619vw, 4.75rem);
+  --text-hero--line-height: 1.1;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.5;
+
+  /* Rayons */
+  --radius-bouton: 9999px; /* boutons, pills, champs de recherche, tags */
+  --radius-carte: 1.5rem; /* cartes, toasts */
+  --radius-cadre: 2.5rem; /* cadres d'appareils, grands blocs */
+
+  /* Ombres : douces, teintées violet (décalage 4–8 px, flou 16–32 px, 15–25 %) */
+  --shadow-bouton: 0 6px 16px color-mix(in srgb, var(--color-violet) 25%, transparent);
+  --shadow-carte: 0 8px 24px color-mix(in srgb, var(--color-violet) 18%, transparent);
+  --shadow-doux: 0 12px 32px color-mix(in srgb, var(--color-violet) 22%, transparent);
+  --shadow-halo: 0 0 40px color-mix(in srgb, var(--color-magenta) 45%, transparent);
+}
+
 :root {
-  /* Violets de la maquette */
-  --bdl-900: #2a0a4a;
-  --bdl-800: #3d0f73;
-  --bdl-700: #4f0f94;
-  --bdl-600: #6a14b8;
-  --bdl-500: #8a2bd6;
-  --bdl-400: #b45be8;
-  --bdl-300: #d9a8f5;
-  --bdl-200: #ecd0fa;
-  --bdl-100: #f6e8ff;
-  --bdl-50: #fbf4ff;
+  /* Dégradés */
+  --gradient-page: linear-gradient(135deg, var(--color-surface) 0%, var(--color-lavande) 100%);
+  --gradient-titre: linear-gradient(90deg, var(--color-violet), var(--color-magenta));
+  --gradient-live: linear-gradient(
+    100deg,
+    var(--color-violet-nuit) 0%,
+    var(--color-violet-halo) 100%
+  );
+  --gradient-chargement: radial-gradient(
+    ellipse at 50% 60%,
+    var(--color-halo) 0%,
+    var(--color-violet-profond) 70%
+  );
+  --gradient-stats: linear-gradient(90deg, var(--color-violet-carte), var(--color-violet-profond));
 
-  --success: #1f9d55;
-  --success-bg: #d9f7e4;
-  --danger: #d6293e;
-  --danger-bg: #fde4e8;
-  --muted: #7a6a90;
-  --white: #ffffff;
+  /* Dimensions interactives (estimations, à confirmer aux sprints concernés) */
+  --taille-tactile: 2.75rem; /* 44 px : minimum d'une zone tactile */
+  --taille-bouton: 3.5rem; /* ≈ 56 px desktop */
+  --taille-bouton-mobile: 3.25rem; /* ≈ 52 px */
+  --taille-pill-nav: 2.5rem; /* ≈ 40 px */
+  --taille-bouton-rond: 3.5rem; /* ≈ 56 px */
 
-  --bg-gradient: linear-gradient(135deg, #fbeaff 0%, #ecd0fa 45%, #d9a8f5 100%);
-  --brand-gradient: linear-gradient(90deg, var(--bdl-700), var(--bdl-400));
+  /* Focus clavier visible */
+  --focus-couleur: var(--color-magenta);
+  --focus-largeur: 3px;
+  --focus-decalage: 3px;
 
-  --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 28px;
-  --radius-pill: 999px;
-
-  --shadow-sm: 0 4px 14px rgba(79, 15, 148, 0.12);
-  --shadow-md: 0 10px 30px rgba(79, 15, 148, 0.18);
-  --shadow-glow: 0 0 40px rgba(180, 91, 232, 0.45);
-
-  --font: "Plus Jakarta Sans", "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Mouvement */
+  --duree-rapide: 150ms;
+  --duree-base: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
