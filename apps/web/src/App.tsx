@@ -40,6 +40,7 @@ const ROUTES_MEMBRES = new Set([
   'evenements',
   'classement',
   'couple',
+  'notifications',
   'abonnement',
   'parametres',
   'profil',
@@ -111,7 +112,7 @@ export function App() {
               />
             ) : cle === 'matching' ? (
               <QuestionnairePage />
-            ) : cle === 'couple' ? (
+            ) : cle === 'couple' || cle === 'messages' ? (
               <CouplePage />
             ) : cle === 'notifications' ? (
               <NotificationsPage />
