@@ -86,15 +86,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-
-    void refreshSession()
-      .catch(() => undefined)
-      .finally(() => {
-        if (mounted) setIsReady(true);
-      });
+    const restoreTimer = window.setTimeout(() => {
+      void refreshSession()
+        .catch(() => undefined)
+        .finally(() => {
+          if (mounted) setIsReady(true);
+        });
+    }, 0);
 
     return () => {
       mounted = false;
+      window.clearTimeout(restoreTimer);
     };
   }, [refreshSession]);
 
