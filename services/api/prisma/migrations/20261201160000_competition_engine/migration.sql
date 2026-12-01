@@ -1,5 +1,5 @@
 CREATE TYPE "CompetitionSeasonStatus" AS ENUM ('DRAFT', 'PUBLISHED', 'ACTIVE', 'COMPLETED', 'ARCHIVED');
-CREATE TYPE "ChallengeType" AS ENUM ('INDIVIDUAL', 'DUO', 'AI_SURPRISE', 'MAIN');
+CREATE TYPE "ChallengeType" AS ENUM ('INDIVIDUAL', 'DUO', 'AI_SURPRISE');
 CREATE TYPE "ChallengeStatus" AS ENUM ('DRAFT', 'PUBLISHED', 'CLOSED', 'CANCELLED');
 CREATE TYPE "ChallengeParticipationStatus" AS ENUM ('REGISTERED', 'SUBMITTED', 'VALIDATED', 'REJECTED');
 CREATE TYPE "CompetitionPointType" AS ENUM ('XP', 'PCH');
@@ -26,6 +26,7 @@ CREATE TABLE "competition_challenges" (
   "title" VARCHAR(160) NOT NULL,
   "description" VARCHAR(2000),
   "type" "ChallengeType" NOT NULL,
+  "is_main" BOOLEAN NOT NULL DEFAULT FALSE,
   "status" "ChallengeStatus" NOT NULL DEFAULT 'DRAFT',
   "opens_at" TIMESTAMPTZ(3) NOT NULL,
   "closes_at" TIMESTAMPTZ(3) NOT NULL,
