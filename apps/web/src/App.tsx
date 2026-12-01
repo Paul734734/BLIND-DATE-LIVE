@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
+import { HomeHeroMobile } from './components/home/HomeHeroMobile';
+import { TabBar } from './components/layout/TabBar';
 import { DEMO_COMMUNAUTE, DEMO_STATISTIQUES, MODE_DEMO } from './lib/demoData';
 import { OfflineBanner } from './components/ui/OfflineBanner';
 import { ToastProvider } from './components/ui/ToastProvider';
@@ -21,11 +23,15 @@ export function App() {
         </Suspense>
       ) : (
         <main className="min-h-screen overflow-hidden">
-          <Header />
-          <HomeHero
-            communaute={MODE_DEMO ? DEMO_COMMUNAUTE : null}
-            statistiques={MODE_DEMO ? DEMO_STATISTIQUES : null}
-          />
+          <div className="hidden lg:block">
+            <Header />
+            <HomeHero
+              communaute={MODE_DEMO ? DEMO_COMMUNAUTE : null}
+              statistiques={MODE_DEMO ? DEMO_STATISTIQUES : null}
+            />
+          </div>
+          <HomeHeroMobile />
+          <TabBar />
         </main>
       )}
     </ToastProvider>
