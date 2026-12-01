@@ -1,6 +1,6 @@
 import { Button } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
-import type { AuthUser } from '../auth/AuthContext';
+import type { AuthUser } from '../auth/useAuth';
 
 type MemberHomeProps = {
   user: AuthUser;
