@@ -26,7 +26,7 @@ export function getDoualaWeekKey(date: Date): string {
   return local.toISOString().slice(0, 10);
 }
 
-export function calculateChallengeAward(type: ChallengeType, outcome: ChallengeOutcome): ChallengeAward {
+export function calculateChallengeAward(type: ChallengeType, isMain: boolean, outcome: ChallengeOutcome): ChallengeAward {
   if (outcome.victory && !outcome.objectiveAchieved) {
     throw new Error('Une victoire exige un objectif réussi.');
   }
@@ -36,9 +36,9 @@ export function calculateChallengeAward(type: ChallengeType, outcome: ChallengeO
   if (!outcome.participationValid) return { pch: 0, xpPerPartner: 0 };
 
   const basePch = 5 + (outcome.objectiveAchieved ? 10 : 0) + (outcome.victory ? 15 : 0);
-  const multiplier = type === ChallengeType.MAIN ? 2 : 1;
+  const multiplier = isMain ? 2 : 1;
   const baseXp = 10 + (outcome.objectiveAchieved ? 20 : 0) + (outcome.victory ? 30 : 0);
-  const mainParticipationXp = type === ChallengeType.MAIN ? 50 : 0;
+  const mainParticipationXp = isMain ? 50 : 0;
 
   return {
     pch: basePch * multiplier,
