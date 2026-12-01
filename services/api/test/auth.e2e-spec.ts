@@ -525,6 +525,34 @@ describe('Identity HTTP flow', () => {
       .send({ content: 'Message après blocage' })
       .expect(403);
 
+    const report = await request(server())
+      .post('/api/v1/safety/reports')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({
+        userId: memberTwoId,
+        category: 'OTHER',
+        description: 'Signalement de vérification du parcours de modération.',
+      })
+      .expect(201);
+
+    await request(server())
+      .patch(`/api/v1/admin/safety/reports/${report.body.id}`)
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .send({ status: 'RESOLVED', resolution: 'Revue terminée.' })
+      .expect(200);
+
+    await request(server())
+      .post('/api/v1/couples/me/dissolve')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ confirm: true })
+      .expect(201);
+
+    const dissolved = await request(server())
+      .get('/api/v1/couples/me')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(200);
+    expect(dissolved.body).toBeNull();
+
     const remainingProposals = await request(server())
       .get('/api/v1/matching/proposals')
       .set('Authorization', `Bearer ${memberOneAccess}`)
