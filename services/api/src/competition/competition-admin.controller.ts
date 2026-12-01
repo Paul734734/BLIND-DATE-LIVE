@@ -9,6 +9,7 @@ import { CreateSeasonDto } from './dto/create-season.dto';
 import { DivisionCycleDto } from './dto/division-cycle.dto';
 import { EvaluateParticipationDto } from './dto/evaluate-participation.dto';
 import { TournamentWinnerDto } from './dto/tournament-winner.dto';
+import { VoidParticipationDto } from './dto/void-participation.dto';
 
 @Controller('admin/competition')
 @Roles(UserRole.COMPETITION_ADMIN, UserRole.DIRECTION, UserRole.SUPER_ADMIN)
@@ -52,6 +53,15 @@ export class CompetitionAdminController {
     @Body() input: EvaluateParticipationDto,
   ) {
     return this.competition.evaluateParticipation(id, input, user.id);
+  }
+
+  @Post('participations/:id/void')
+  voidParticipation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() input: VoidParticipationDto,
+  ) {
+    return this.competition.voidParticipation(id, input.reason, user.id);
   }
 
   @Post('seasons/:seasonId/weekly-tournament-winner')
