@@ -3,6 +3,7 @@
 ## Référence fonctionnelle
 
 Cahier des charges §6 :
+
 - Score de compatibilité sur 100 %.
 - Seuil cible de proposition : 90 %.
 - Respect des critères d'exclusion explicites.

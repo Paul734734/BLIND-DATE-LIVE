@@ -207,7 +207,6 @@ export function QuestionnairePage() {
     };
   }, [accessToken]);
 
-
   const loadMatches = useCallback(async () => {
     if (!accessToken) return;
     try {
@@ -219,7 +218,9 @@ export function QuestionnairePage() {
       setCouple(nextCouple);
       setMatchError('');
     } catch (cause) {
-      setMatchError(cause instanceof ApiError ? cause.message : 'Impossible de charger vos propositions.');
+      setMatchError(
+        cause instanceof ApiError ? cause.message : 'Impossible de charger vos propositions.',
+      );
     }
   }, [accessToken]);
 
@@ -246,7 +247,9 @@ export function QuestionnairePage() {
       }
       await loadMatches();
     } catch (cause) {
-      setMatchError(cause instanceof ApiError ? cause.message : 'Votre décision n’a pas pu être enregistrée.');
+      setMatchError(
+        cause instanceof ApiError ? cause.message : 'Votre décision n’a pas pu être enregistrée.',
+      );
     } finally {
       setDecisionBusy(false);
     }
@@ -345,7 +348,8 @@ export function QuestionnairePage() {
             {couple.partner.firstName ?? 'Votre partenaire'}
           </h2>
           <p className="mt-1 text-sm text-ink-doux">
-            {couple.partner.city ?? 'Ville non renseignée'} · Compatibilité {couple.compatibilityScore} %
+            {couple.partner.city ?? 'Ville non renseignée'} · Compatibilité{' '}
+            {couple.compatibilityScore} %
           </p>
         </div>
       ) : null}
@@ -362,8 +366,8 @@ export function QuestionnairePage() {
             Compatibilité : {proposal.compatibilityScore} %
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-doux">
-            L’identité et les informations personnelles de l’autre membre seront révélées uniquement après
-            votre accord mutuel.
+            L’identité et les informations personnelles de l’autre membre seront révélées uniquement
+            après votre accord mutuel.
           </p>
           {proposal.myDecision === 'ACCEPTED' ? (
             <p className="mt-4 rounded-bouton bg-violet/10 px-4 py-3 text-sm font-semibold text-violet">
@@ -393,7 +397,8 @@ export function QuestionnairePage() {
 
       {!couple && proposals.length === 0 && questionnaire?.completedAt ? (
         <p className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-3 text-sm text-ink-doux">
-          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en compte.
+          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
+          compte.
         </p>
       ) : null}
 
