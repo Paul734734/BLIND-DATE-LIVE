@@ -18,3 +18,7 @@ export const DEMO_COMMUNAUTE: Communaute = {
     { nom: 'Yann Tchoua' },
   ],
 };
+
+export type Statistiques = { compatibilite?: string; couples?: string };
+
+export const DEMO_STATISTIQUES: Statistiques = { compatibilite: '98 %', couples: '+10K' };

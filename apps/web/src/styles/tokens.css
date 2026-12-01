@@ -47,6 +47,9 @@
   --color-tag: #edd0fc; /* fond des tags */
   --color-en-ligne: #46274f; /* badge « En ligne » */
 
+  /* Or (trophée) */
+  --color-or: #f8d068; /* mesuré sur le trophée de la barre de stats */
+
   /* Rose */
   --color-rose: #fdcae6; /* carte événement */
 

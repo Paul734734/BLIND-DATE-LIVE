@@ -1,16 +1,19 @@
-import type { Communaute } from '../../lib/demoData';
+import type { Communaute, Statistiques } from '../../lib/demoData';
 import { AvatarStack } from '../ui/AvatarStack';
 import { ButtonLink } from '../ui/ButtonLink';
 import { Icon } from '../ui/Icon';
 import { HeroVisual } from './HeroVisual';
+import { StatsBar } from './StatsBar';
 
 type HomeHeroProps = {
   /** Chiffres réels de l'API ; absents tant que l'API n'en fournit pas (le bloc est alors masqué). */
   communaute?: Communaute | null;
+  /** Chiffres réels de l'API (compatibilité, couples) ; absents, la barre n'est pas affichée. */
+  statistiques?: Statistiques | null;
   imageSrc?: string;
 };
 
-export function HomeHero({ communaute = null, imageSrc }: HomeHeroProps) {
+export function HomeHero({ communaute = null, statistiques = null, imageSrc }: HomeHeroProps) {
   return (
     <section
       id="accueil"
@@ -109,6 +112,8 @@ export function HomeHero({ communaute = null, imageSrc }: HomeHeroProps) {
 
         <HeroVisual src={imageSrc} />
       </div>
+
+      <StatsBar statistiques={statistiques} />
     </section>
   );
 }

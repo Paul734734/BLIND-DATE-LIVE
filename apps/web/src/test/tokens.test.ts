@@ -36,6 +36,7 @@ const PALETTE: Record<string, string> = {
   '--color-magenta': '#c71add',
   '--color-lavande': '#e4bdf6',
   '--color-surface': '#f6e4fe',
+  '--color-or': '#f8d068',
   '--color-rose': '#fdcae6',
   '--color-succes': '#08c53d',
   '--color-succes-doux': '#cef1d2',
