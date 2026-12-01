@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthFlowPage } from './screens/AuthFlowPage';
 import { MemberHome } from './screens/MemberHome';
-import { useAuth } from './auth/AuthContext';
+import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
