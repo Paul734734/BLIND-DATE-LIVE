@@ -15,7 +15,7 @@ import { MatchingModule } from './matching/matching.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120, skipIf: () => process.env.NODE_ENV === 'test' }]),
     PrismaModule,
     AuthModule,
     HealthModule,
