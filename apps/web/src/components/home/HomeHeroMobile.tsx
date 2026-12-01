@@ -8,7 +8,7 @@ export function HomeHeroMobile() {
   return (
     <section
       id="accueil-mobile"
-      aria-labelledby="titre-hero-mobile"
+      aria-label="Présentation, version mobile"
       className="relative flex min-h-dvh flex-col items-center overflow-hidden px-5 pb-24 pt-5 text-center lg:hidden"
     >
       <a href="#accueil" aria-label="Blind Date Live, accueil">
