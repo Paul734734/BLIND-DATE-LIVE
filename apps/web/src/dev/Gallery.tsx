@@ -6,6 +6,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { Spinner } from '../components/ui/Spinner';
 import { Toast } from '../components/ui/Toast';
 import { useToast } from '../hooks/useToast';
+import { Splash } from '../screens/Splash';
 
 export function Gallery() {
   const [aime, setAime] = useState(true);
@@ -46,6 +47,9 @@ export function Gallery() {
         <IconButton icon="envoyer" label="Envoyer" />
         <IconButton icon="cadeau" label="Offrir un cadeau" />
       </div>
+
+      <h2 className="mt-4 text-lead font-extrabold">Écrans de Chargement</h2>
+      <Splash className="min-h-96 rounded-cadre" />
 
       <h2 className="mt-4 text-lead font-extrabold">Transitions &amp; États</h2>
       <Toast variant="succes" onClose={() => undefined}>
