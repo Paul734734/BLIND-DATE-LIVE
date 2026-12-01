@@ -31,6 +31,11 @@ export class CompetitionAdminController {
     return this.competition.activateSeason(id, user.id);
   }
 
+  @Post('seasons/:id/complete')
+  completeSeason(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    return this.competition.completeSeason(id, user.id);
+  }
+
   @Post('challenges')
   createChallenge(@CurrentUser() user: AuthenticatedUser, @Body() input: CreateChallengeDto) {
     return this.competition.createChallenge(input, user.id);
