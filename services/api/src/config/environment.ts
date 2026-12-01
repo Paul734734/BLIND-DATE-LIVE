@@ -19,8 +19,24 @@ export interface Environment {
   COOKIE_DOMAIN?: string;
 }
 
-function requiredSecret(values: Record<string, unknown>, name: string): string {
+const TEST_SECRETS: Record<string, string> = {
+  JWT_ACCESS_SECRET: 'test-only-access-secret-0123456789abcdef',
+  JWT_REFRESH_SECRET: 'test-only-refresh-secret-0123456789abcdef',
+  OTP_HASH_SECRET: 'test-only-otp-hash-secret-0123456789abcdef',
+};
+
+function requiredSecret(
+  values: Record<string, unknown>,
+  name: string,
+  nodeEnv: string,
+): string {
   const value = values[name];
+  if (
+    nodeEnv === 'test' &&
+    (value === undefined || value === null || value === '')
+  ) {
+    return TEST_SECRETS[name];
+  }
   if (typeof value !== 'string' || value.length < 32) {
     throw new Error(`${name} doit contenir au moins 32 caractères.`);
   }
@@ -75,10 +91,15 @@ export function validateEnvironment(values: Record<string, unknown>): Environmen
     PORT: port,
     DATABASE_URL: databaseUrl,
     REDIS_URL: typeof values.REDIS_URL === 'string' ? values.REDIS_URL : undefined,
-    CORS_ORIGINS: typeof values.CORS_ORIGINS === 'string' ? values.CORS_ORIGINS : undefined,
-    JWT_ACCESS_SECRET: requiredSecret(values, 'JWT_ACCESS_SECRET'),
-    JWT_REFRESH_SECRET: requiredSecret(values, 'JWT_REFRESH_SECRET'),
-    OTP_HASH_SECRET: requiredSecret(values, 'OTP_HASH_SECRET'),
+    CORS_ORIGINS:
+      typeof values.CORS_ORIGINS === 'string'
+        ? values.CORS_ORIGINS
+        : nodeEnv === 'test'
+          ? 'http://localhost:5173'
+          : undefined,
+    JWT_ACCESS_SECRET: requiredSecret(values, 'JWT_ACCESS_SECRET', nodeEnv),
+    JWT_REFRESH_SECRET: requiredSecret(values, 'JWT_REFRESH_SECRET', nodeEnv),
+    OTP_HASH_SECRET: requiredSecret(values, 'OTP_HASH_SECRET', nodeEnv),
     OTP_PROVIDER: otpProvider,
     OTP_DEV_CODE: devCode,
     OTP_TTL_SECONDS: positiveInteger(values, 'OTP_TTL_SECONDS', 300),
