@@ -116,7 +116,7 @@ export class SafetyService {
   async reviewReport(reportId: string, actorId: string, input: ReviewReportDto) {
     const report = await this.prisma.userReport.findUnique({ where: { id: reportId } });
     if (!report) throw new NotFoundException('Signalement introuvable.');
-    if ([UserReportStatus.RESOLVED, UserReportStatus.DISMISSED].includes(report.status)) {
+    if (report.status === UserReportStatus.RESOLVED || report.status === UserReportStatus.DISMISSED) {
       throw new ConflictException('Ce signalement a déjà été clôturé.');
     }
 
