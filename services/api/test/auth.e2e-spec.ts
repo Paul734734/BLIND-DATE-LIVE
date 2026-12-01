@@ -513,6 +513,18 @@ describe('Identity HTTP flow', () => {
     expect(received.body.messages).toHaveLength(1);
     expect(received.body.messages[0].readAt).toBeTruthy();
 
+    await request(server())
+      .post('/api/v1/safety/blocks')
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .send({ userId: memberOneId, reason: 'Test block' })
+      .expect(201);
+
+    await request(server())
+      .post('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ content: 'Message après blocage' })
+      .expect(403);
+
     const remainingProposals = await request(server())
       .get('/api/v1/matching/proposals')
       .set('Authorization', `Bearer ${memberOneAccess}`)
