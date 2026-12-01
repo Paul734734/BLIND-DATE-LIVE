@@ -248,7 +248,8 @@ export class CompetitionService {
     const now = new Date();
     if (participation.challenge.status !== ChallengeStatus.PUBLISHED ||
         participation.challenge.opensAt > now || participation.challenge.closesAt <= now ||
-        ![ChallengeParticipationStatus.REGISTERED, ChallengeParticipationStatus.SUBMITTED].includes(participation.status)) {
+        (participation.status !== ChallengeParticipationStatus.REGISTERED &&
+          participation.status !== ChallengeParticipationStatus.SUBMITTED)) {
       throw new ConflictException('La période de réponse est fermée.');
     }
     try {
@@ -578,8 +579,10 @@ export class CompetitionService {
     const season = await this.getSeason(seasonId);
     const cycleStart = new Date(cycleStartInput);
     const cycleEnd = new Date(cycleEndInput);
+    const twoWeeksMs = 14 * 24 * 60 * 60 * 1000;
     if (!Number.isFinite(cycleStart.getTime()) || !Number.isFinite(cycleEnd.getTime()) ||
-        cycleStart >= cycleEnd || cycleStart < season.startsAt || cycleEnd > season.endsAt || cycleEnd > new Date()) {
+        cycleStart >= cycleEnd || Math.abs((cycleEnd.getTime() - cycleStart.getTime()) - twoWeeksMs) > 60_000 ||
+        cycleStart < season.startsAt || cycleEnd > season.endsAt || cycleEnd > new Date()) {
       throw new BadRequestException('Cycle de division invalide.');
     }
 
@@ -656,6 +659,7 @@ export class CompetitionService {
         pointType: CompetitionPointType.PCH,
         ...(seasonId ? { seasonId } : {}),
         ...(periodKey ? { periodKey } : {}),
+        couple: { status: CoupleStatus.ACTIVE },
       },
       include: {
         couple: {
