@@ -61,6 +61,25 @@ export class CoupleChatService {
 
     const recipientId = couple.userAId === userId ? couple.userBId : couple.userAId;
     return this.prisma.$transaction(async (tx) => {
+      const activeConversation = await tx.conversation.findFirst({
+        where: {
+          id: conversation.id,
+          status: ConversationStatus.ACTIVE,
+          couple: { status: CoupleStatus.ACTIVE },
+        },
+        select: { id: true },
+      });
+      if (!activeConversation) throw new ConflictException('Cette conversation est fermée.');
+      const blocked = await tx.userBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: couple.userAId, blockedId: couple.userBId },
+            { blockerId: couple.userBId, blockedId: couple.userAId },
+          ],
+        },
+        select: { id: true },
+      });
+      if (blocked) throw new ForbiddenException('La conversation est indisponible.');
       const message = await tx.message.create({
         data: { conversationId: conversation.id, senderId: userId, content },
         select: {
@@ -150,8 +169,10 @@ export class CoupleChatService {
     });
     if (!couple) throw new NotFoundException('Aucun couple actif.');
     if (!couple.conversation) {
-      const conversation = await this.prisma.conversation.create({
-        data: { coupleId: couple.id },
+      const conversation = await this.prisma.conversation.upsert({
+        where: { coupleId: couple.id },
+        create: { coupleId: couple.id },
+        update: {},
       });
       return { couple, conversation };
     }
