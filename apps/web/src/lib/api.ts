@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-type ApiRequestOptions = Omit<RequestInit, 'headers'> & {
+export type ApiRequestOptions = Omit<RequestInit, 'headers'> & {
   headers?: HeadersInit;
 };
 
