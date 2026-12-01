@@ -99,19 +99,22 @@ Restant : photos et vocaux via stockage privé, WebSocket, notifications push et
 - Classements hebdomadaire et saisonnier avec départages ; PCS est calculé comme la somme des PCH de la saison.
 - Divisions Bronze, Argent et Or ; cycle de deux semaines, minimum de trois défis validés, promotions et relégations selon les pourcentages du cahier.
 - Première interface membre connectée aux API pour défis, réponses, progression et classement hebdomadaire.
+- Console d'administration initiale : saisons, publication/activation/clôture, création/publication/fermeture de défis, consultation des réponses privées et validation des résultats.
 
 ### Restant avant clôture du sprint
 
 - Rejouer la CI complète après le dernier formatage et corriger toute régression.
 - Ajouter des tests HTTP d'intégration couvrant inscription, double réponse, évaluation, anti-doublon, annulation et mouvements de division.
-- Compléter l'interface visuelle d'administration pour saisons, barèmes, résultats et cycles.
+- Compléter l'administration visuelle pour vainqueur du tournoi hebdomadaire, cycles de division, annulations et historique d'audit.
 - Finaliser les recettes de départage, les cas de frontière de semaine Africa/Douala et les égalités de division.
 - Intégrer les critères d'éligibilité au live après disponibilité du module d'abonnement ; aucun couple ne doit être annoncé éligible sans vérification de ses deux abonnements.
 - Vérifier les écrans sur les largeurs 320, 390, 768, 1024, 1280 et 1920 px.
 
-## Phase 5 — Compétitions : non commencé
+## Phase 5 — Compétitions : en cours (Sprint 24)
 
-Restent les défis versionnés, auto-évaluation serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications. Les règles détaillées du cahier des charges doivent être reprises sans approximation.
+Présent : défis versionnés, réponses privées des partenaires, validation serveur, registre XP/PCH, PCS dérivé, classements hebdomadaire/saison, départages, divisions et mouvements idempotents.
+
+Restant : recette complète des barèmes, administration visuelle du tournoi et des cycles, snapshots/archives, sélection live éligible, qualifications de finale et tests anti-fraude/charge.
 
 ## Phase 6 — Lives, votes et cadeaux : non commencé
 
