@@ -147,4 +147,4 @@ Voir `docs/ACCESS_REQUIREMENTS.md`. Aucun secret ne doit être transmis dans une
 
 ## Prochain chantier recommandé
 
-**Sprint 24 — Compétitions et progression.** Reprendre les règles détaillées du cahier des charges pour défis, validations serveur, XP/PCH/PCS, classements, divisions, départages et qualifications avant toute implémentation.
+**Finaliser le Sprint 24 — Compétitions et progression**, puis ouvrir le Sprint 25 — Paiements et registre financier, avec les adaptateurs CamPay/Maviance et les webhooks authentifiés.
