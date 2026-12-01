@@ -1,101 +1,160 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Logo } from '../Logo';
 
 const navigation = [
   { label: 'Accueil', href: '#accueil' },
-  { label: 'Le concept', href: '#concept' },
-  { label: 'Comment ça marche', href: '#fonctionnement' },
+  { label: 'Découvrir', href: '#section-concept', dropdown: 'discover' },
+  { label: 'Compétitions', href: '#competitions', dropdown: 'competition' },
   { label: 'Événements', href: '#evenements' },
+  { label: 'Classement', href: '#classement' },
+] as const;
+
+const dropdownLinks = {
+  discover: [
+    { label: 'Le concept', href: '#section-concept' },
+    { label: 'Matching', href: '#section-matching' },
+    { label: 'Profil', href: '#profil' },
+  ],
+  competition: [
+    { label: 'Défis', href: '#section-defis' },
+    { label: 'Événements', href: '#section-evenements' },
+    { label: 'Classement', href: '#classement' },
+  ],
+};
+
+const searchableRoutes = [
+  { label: 'Accueil', href: '#accueil' },
+  { label: 'Matching', href: '#matching' },
+  { label: 'Messages', href: '#messages' },
+  { label: 'Défis', href: '#defis' },
+  { label: 'Événements', href: '#evenements' },
+  { label: 'Classement', href: '#classement' },
+  { label: 'Mon couple', href: '#couple' },
+  { label: 'Abonnement', href: '#abonnement' },
 ];
 
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.6" />
+      <path d="m16 16 4.3 4.3" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+  );
+}
+
 export function HomeHeader() {
-  const [menuOuvert, setMenuOuvert] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const filteredRoutes = useMemo(
+    () =>
+      searchableRoutes.filter((item) =>
+        item.label.toLocaleLowerCase('fr').includes(searchTerm.toLocaleLowerCase('fr')),
+      ),
+    [searchTerm],
+  );
 
   return (
-    <header className="relative z-20 w-full bg-white/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 py-3 lg:px-8">
-        <a href="#accueil" aria-label="Blind Date Live - Accueil">
-          <Logo className="h-12 w-auto sm:h-14" />
+    <header className="bdl-header">
+      <div className="bdl-header__mobile-tools">
+        <a href="#accueil" className="bdl-icon-button" aria-label="Retour à l’accueil">
+          <span aria-hidden="true">‹</span>
         </a>
+        <a
+          href="#notifications"
+          className="bdl-icon-button bdl-notification"
+          aria-label="Notifications"
+        >
+          <BellIcon />
+        </a>
+      </div>
 
-        <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
-          {navigation.map((item) => (
+      <a href="#accueil" className="bdl-header__brand" aria-label="Blind Date Live — Accueil">
+        <Logo className="bdl-header__logo" />
+      </a>
+
+      <nav aria-label="Navigation principale" className="bdl-header__nav">
+        {navigation.map((item) =>
+          'dropdown' in item ? (
+            <details className="bdl-header__menu" key={item.href}>
+              <summary className="bdl-header__link">
+                {item.label}
+                <span className="bdl-header__chevron" aria-hidden="true">
+                  ⌄
+                </span>
+              </summary>
+              <div className="bdl-header__menu-panel">
+                {dropdownLinks[item.dropdown].map((link) => (
+                  <a href={link.href} key={link.href}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </details>
+          ) : (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-semibold text-prune transition-colors hover:text-violet"
+              aria-current={item.href === '#accueil' ? 'page' : undefined}
+              className={`bdl-header__link${item.href === '#accueil' ? ' is-active' : ''}`}
             >
               {item.label}
             </a>
-          ))}
-        </nav>
+          ),
+        )}
+      </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href="#connexion"
-            className="rounded-bouton px-5 py-3 text-sm font-bold text-violet transition hover:bg-lavande-claire"
+      <div className="bdl-header__actions">
+        <div className="bdl-header__search-wrap">
+          <button
+            type="button"
+            className="bdl-icon-button bdl-header__search"
+            aria-label="Rechercher"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((open) => !open)}
           >
-            Connexion
-          </a>
-          <a
-            href="#inscription"
-            className="rounded-bouton bg-violet px-6 py-3 text-sm font-bold text-white shadow-doux transition hover:bg-violet-vif"
-          >
-            S'inscrire
-          </a>
-        </div>
-
-        <button
-          type="button"
-          aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'}
-          aria-expanded={menuOuvert}
-          aria-controls="navigation-mobile"
-          onClick={() => setMenuOuvert((ouvert) => !ouvert)}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-lavande bg-white text-violet lg:hidden"
-        >
-          <span className="text-2xl leading-none" aria-hidden="true">
-            {menuOuvert ? '×' : '☰'}
-          </span>
-        </button>
-      </div>
-
-      {menuOuvert && (
-        <nav
-          id="navigation-mobile"
-          aria-label="Navigation mobile"
-          className="absolute left-0 right-0 top-full border-t border-lavande bg-white px-5 py-5 shadow-carte lg:hidden"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-2">
-            {navigation.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOuvert(false)}
-                className="rounded-xl px-4 py-3 font-semibold text-prune transition hover:bg-lavande-claire"
-              >
-                {item.label}
-              </a>
-            ))}
-
-            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-lavande pt-4">
-              <a
-                href="#connexion"
-                onClick={() => setMenuOuvert(false)}
-                className="rounded-bouton border border-violet px-4 py-3 text-center text-sm font-bold text-violet"
-              >
-                Connexion
-              </a>
-              <a
-                href="#inscription"
-                onClick={() => setMenuOuvert(false)}
-                className="rounded-bouton bg-violet px-4 py-3 text-center text-sm font-bold text-white"
-              >
-                S'inscrire
-              </a>
+            <SearchIcon />
+          </button>
+          {searchOpen && (
+            <div className="bdl-search-panel">
+              <label htmlFor="bdl-public-search">Rechercher dans BDL</label>
+              <input
+                id="bdl-public-search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                autoFocus
+              />
+              {filteredRoutes.length > 0 ? (
+                filteredRoutes.map((item) => (
+                  <a href={item.href} key={item.href} onClick={() => setSearchOpen(false)}>
+                    {item.label}
+                  </a>
+                ))
+              ) : (
+                <p>Aucune page correspondante.</p>
+              )}
             </div>
-          </div>
-        </nav>
-      )}
+          )}
+        </div>
+        <a
+          href="#notifications"
+          className="bdl-icon-button bdl-notification bdl-header__desktop-notification"
+          aria-label="Notifications"
+        >
+          <BellIcon />
+        </a>
+        <a href="#connexion" className="bdl-header__avatar" aria-label="Se connecter">
+          <span aria-hidden="true">P</span>
+        </a>
+      </div>
     </header>
   );
 }

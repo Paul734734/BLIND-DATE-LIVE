@@ -1,0 +1,18 @@
+.bdl-stats {
+  position: absolute;
+  left: 50%; bottom: 36px; transform: translateX(-30%);
+  display: flex; gap: 36px;
+  padding: 16px 36px;
+  background: linear-gradient(90deg, var(--bdl-800), var(--bdl-600));
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  color: #fff;
+}
+.bdl-stats__item { display: flex; align-items: center; gap: 12px; }
+.bdl-stats__icon { font-size: 1.6rem; }
+.bdl-stats strong { display: block; font-size: 1.2rem; line-height: 1.1; }
+.bdl-stats small { opacity: 0.8; font-size: 0.75rem; }
+
+@media (max-width: 900px) {
+  .bdl-stats { transform: translateX(-50%); gap: 18px; padding: 12px 20px; width: max-content; max-width: 94%; }
+}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
@@ -10,24 +10,61 @@ describe('Page d’accueil BLIND DATE LIVE', () => {
     expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toBeInTheDocument();
   });
 
-  it('affiche le titre et les boutons de la section principale', () => {
+  it('reprend l’accroche de la maquette et affiche les appels à l’action', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: /votre histoire/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /trouvez l’amour,\s*vivez l’aventure/i }),
+    ).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /rejoindre l'aventure/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /découvrir le concept/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /commencer/i })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /découvrir/i })).toHaveAttribute('href', '#section-concept');
   });
 
-  it('ouvre et ferme le menu mobile', () => {
+  it('affiche les indicateurs et la navigation basse de la maquette', () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
-
+    expect(screen.getByText('98%')).toBeInTheDocument();
+    expect(screen.getByText('+10K')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Navigation mobile' })).toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer le menu' }));
+  it('pointe vers la route Matching depuis la navigation mobile', () => {
+    render(<App />);
 
-    expect(screen.queryByRole('navigation', { name: 'Navigation mobile' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Matching' })[1]).toHaveAttribute(
+      'href',
+      '#matching',
+    );
+  });
+
+  it.each([
+    ['#dashboard', /couples en scène/i],
+    ['#matching', /votre prochain match/i],
+    ['#profil', /profil & détails/i],
+    ['#messages', /^messages$/i],
+    ['#couple', /notre couple/i],
+    ['#defis', /^défis$/i],
+    ['#evenements', /^événements$/i],
+    ['#classement', /^classement$/i],
+    ['#abonnement', /^abonnement$/i],
+    ['#notifications', /^notifications$/i],
+    ['#parametres', /^paramètres$/i],
+    ['#connexion', /ravi de vous revoir/i],
+    ['#inscription', /rejoignez l’aventure/i],
+    ['#mot-de-passe-oublie', /récupérer mon accès/i],
+    ['#reinitialisation', /réinitialiser mon accès/i],
+  ])('affiche la page correspondant à %s', (route, heading) => {
+    window.location.hash = route;
+    render(<App />);
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+  });
+
+  it('n’envoie pas une route inconnue vers l’accueil', () => {
+    window.location.hash = '#route-inconnue';
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { name: /route « route-inconnue » n’existe pas/i }),
+    ).toBeInTheDocument();
   });
 });

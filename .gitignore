@@ -5,6 +5,7 @@ build/
 coverage/
 .turbo/
 *.tsbuildinfo
+artifacts/visual-regression/current/
 
 # Secrets et environnements locaux (jamais dans Git)
 .env
