@@ -1,11 +1,10 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { NotificationType, UserReportStatus } from '@prisma/client';
+import { UserReportStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BlockUserDto } from './dto/block-user.dto';
 import { ReportUserDto } from './dto/report-user.dto';
