@@ -40,6 +40,9 @@ model User {
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   auditEvents       AuditLog[]
   sessions          Session[]
+  profileDetails     ProfileDetails?
+  matchingPreferences MatchingPreferences?
+  questionnaireResponses QuestionnaireResponse[]
 
   @@index([status, createdAt])
   @@index([city])
@@ -110,4 +113,59 @@ model Session {
   @@index([userId, revokedAt, expiresAt])
   @@index([familyId, revokedAt])
   @@map("sessions")
+}
+
+model ProfileDetails {
+  userId     String   @id @map("user_id") @db.Uuid
+  bio        String?  @db.VarChar(500)
+  interests  String[] @default([])
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profile_details")
+}
+
+model MatchingPreferences {
+  userId       String   @id @map("user_id") @db.Uuid
+  preferences  String[] @default([])
+  exclusions   String[] @default([])
+  expectations String[] @default([])
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("matching_preferences")
+}
+
+enum QuestionnaireStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model QuestionnaireVersion {
+  version    String                  @id @db.VarChar(32)
+  status     QuestionnaireStatus     @default(DRAFT)
+  categories Json
+  createdAt  DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  publishedAt DateTime?              @map("published_at") @db.Timestamptz(3)
+  responses  QuestionnaireResponse[]
+
+  @@map("questionnaire_versions")
+}
+
+model QuestionnaireResponse {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  version   String              @db.VarChar(32)
+  answers   Json
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionnaireVersion QuestionnaireVersion @relation(fields: [version], references: [version], onDelete: Restrict)
+
+  @@unique([userId, version])
+  @@index([version, updatedAt])
+  @@map("questionnaire_responses")
 }
