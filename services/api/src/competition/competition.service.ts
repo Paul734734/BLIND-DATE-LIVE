@@ -36,7 +36,10 @@ export class CompetitionService {
   async createSeason(input: CreateSeasonDto, actorId: string) {
     const startsAt = new Date(input.startsAt);
     const endsAt = new Date(input.endsAt);
-    if (startsAt >= endsAt) throw new BadRequestException('La fin de saison doit suivre son début.');
+    const tenWeeksMs = 70 * 24 * 60 * 60 * 1000;
+    if (endsAt.getTime() - startsAt.getTime() !== tenWeeksMs) {
+      throw new BadRequestException('Une saison de référence dure dix semaines.');
+    }
     return this.prisma.competitionSeason.create({
       data: {
         number: input.number,
@@ -85,6 +88,19 @@ export class CompetitionService {
     });
     await this.audit(actorId, 'COMPETITION_SEASON_ACTIVATED', 'competition_season', seasonId);
     return result;
+  }
+
+  async completeSeason(seasonId: string, actorId: string) {
+    const season = await this.getSeason(seasonId);
+    if (season.status !== CompetitionSeasonStatus.ACTIVE || season.endsAt > new Date()) {
+      throw new ConflictException('La saison active doit avoir atteint sa date de clôture.');
+    }
+    const completed = await this.prisma.competitionSeason.update({
+      where: { id: seasonId },
+      data: { status: CompetitionSeasonStatus.COMPLETED },
+    });
+    await this.audit(actorId, 'COMPETITION_SEASON_COMPLETED', 'competition_season', seasonId);
+    return completed;
   }
 
   async createChallenge(input: CreateChallengeDto, actorId: string) {
