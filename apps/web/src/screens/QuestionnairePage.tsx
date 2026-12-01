@@ -27,7 +27,10 @@ type Questionnaire = {
 
 function isVisible(question: Question, answers: Record<string, unknown>) {
   if (!question.visibleWhen) return true;
-  return JSON.stringify(answers[question.visibleWhen.questionId]) === JSON.stringify(question.visibleWhen.equals);
+  return (
+    JSON.stringify(answers[question.visibleWhen.questionId]) ===
+    JSON.stringify(question.visibleWhen.equals)
+  );
 }
 
 function visibles(questionnaire: Questionnaire, answers: Record<string, unknown>) {
@@ -67,7 +70,7 @@ function ChampQuestion({
             { label: 'Oui', value: 'true' },
             { label: 'Non', value: 'false' },
           ]
-        : question.options ?? [];
+        : (question.options ?? []);
     return (
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {options.map((option) => (
@@ -134,14 +137,16 @@ function ChampQuestion({
         min={question.min ?? 0}
         max={question.max ?? 10}
         step={1}
-        value={typeof value === 'number' ? value : question.min ?? 0}
+        value={typeof value === 'number' ? value : (question.min ?? 0)}
         onChange={(event) => onChange(Number(event.target.value))}
         disabled={disabled}
         className="w-full accent-violet"
       />
       <div className="mt-2 flex justify-between text-xs text-ink-doux">
         <span>{question.min ?? 0}</span>
-        <strong className="text-violet">{typeof value === 'number' ? value : question.min ?? 0}</strong>
+        <strong className="text-violet">
+          {typeof value === 'number' ? value : (question.min ?? 0)}
+        </strong>
         <span>{question.max ?? 10}</span>
       </div>
     </div>
@@ -214,7 +219,9 @@ export function QuestionnairePage() {
         accessToken,
       );
       setQuestionnaire((current) =>
-        current ? { ...current, answers: visibleAnswers, completedAt: result.completedAt } : current,
+        current
+          ? { ...current, answers: visibleAnswers, completedAt: result.completedAt }
+          : current,
       );
       setAnswers(visibleAnswers);
       setSuccess(
@@ -230,13 +237,19 @@ export function QuestionnairePage() {
   };
 
   if (loading) {
-    return <div className="py-16 text-center text-sm font-semibold text-ink-doux">Chargement du questionnaire…</div>;
+    return (
+      <div className="py-16 text-center text-sm font-semibold text-ink-doux">
+        Chargement du questionnaire…
+      </div>
+    );
   }
 
   return (
     <section className="mx-auto max-w-3xl py-7 sm:py-10">
       <div className="mb-7">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-violet">Mieux vous connaître</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-violet">
+          Mieux vous connaître
+        </p>
         <h1 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
           {questionnaire?.title ?? 'Votre compatibilité'}
         </h1>
@@ -245,18 +258,35 @@ export function QuestionnairePage() {
             'Vos réponses sont confidentielles et servent uniquement à préparer des propositions compatibles.'}
         </p>
         {questionnaire ? (
-          <p className="mt-2 text-xs font-semibold text-texte-doux">Questionnaire version {questionnaire.version}</p>
+          <p className="mt-2 text-xs font-semibold text-texte-doux">
+            Questionnaire version {questionnaire.version}
+          </p>
         ) : null}
       </div>
 
-      {error ? <p role="alert" className="mb-5 rounded-carte bg-erreur-doux px-4 py-3 text-sm font-semibold text-erreur">{error}</p> : null}
-      {success ? <p role="status" className="mb-5 rounded-carte bg-verifie/10 px-4 py-3 text-sm font-semibold text-verifie">{success}</p> : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mb-5 rounded-carte bg-erreur-doux px-4 py-3 text-sm font-semibold text-erreur"
+        >
+          {error}
+        </p>
+      ) : null}
+      {success ? (
+        <p
+          role="status"
+          className="mb-5 rounded-carte bg-verifie/10 px-4 py-3 text-sm font-semibold text-verifie"
+        >
+          {success}
+        </p>
+      ) : null}
 
       {!questionnaire ? (
         <div className="rounded-carte border border-white/80 bg-white/85 p-7 text-center shadow-carte">
           <h2 className="text-lg font-extrabold text-ink">Questionnaire en préparation</h2>
           <p className="mt-2 text-sm text-ink-doux">
-            Votre espace est prêt. Les questions seront activées dès la publication de la première version officielle.
+            Votre espace est prêt. Les questions seront activées dès la publication de la première
+            version officielle.
           </p>
         </div>
       ) : (
@@ -302,10 +332,19 @@ export function QuestionnairePage() {
             </p>
           ) : (
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="outline" onClick={() => void save(false)} loading={saving} disabled={saving}>
+              <Button
+                variant="outline"
+                onClick={() => void save(false)}
+                loading={saving}
+                disabled={saving}
+              >
                 Enregistrer plus tard
               </Button>
-              <Button onClick={() => void save(true)} loading={saving} disabled={saving || questions.length === 0}>
+              <Button
+                onClick={() => void save(true)}
+                loading={saving}
+                disabled={saving || questions.length === 0}
+              >
                 Valider mes réponses
               </Button>
             </div>

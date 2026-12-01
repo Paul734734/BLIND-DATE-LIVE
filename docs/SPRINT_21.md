@@ -3,6 +3,7 @@
 ## Référence fonctionnelle
 
 Cahier des charges §6 :
+
 - Les questions couvrent personnalité, valeurs, intérêts, habitudes, communication, attentes relationnelles, projets et préférences.
 - Le questionnaire peut adapter les questions suivantes selon les réponses précédentes.
 - Le score de compatibilité est compris entre 0 et 100 %, avec un seuil cible de proposition de 90 %.
