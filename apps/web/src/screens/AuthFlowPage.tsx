@@ -314,7 +314,7 @@ export function AuthFlowPage() {
                 onChange={(event) => setBirthDate(event.target.value)}
                 required
               />
-              <p className="mt-1 text-xs text-texte-doux>La plateforme est réservée aux personnes majeures.</p>
+              <p className="mt-1 text-xs text-texte-doux">La plateforme est réservée aux personnes majeures.</p>
             </div>
             <div>
               <label htmlFor="city" className="text-sm font-bold text-ink">
