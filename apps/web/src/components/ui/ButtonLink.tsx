@@ -2,7 +2,8 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { linkButtonClasses } from '../../lib/buttonStyles';
 
 export type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
-  variant?: 'primary' | 'outline';
+  variant?: 'primary' | 'outline' | 'light';
+  compact?: boolean;
   fullWidth?: boolean;
   iconLeft?: ReactNode;
   iconRight?: ReactNode;
@@ -13,6 +14,7 @@ export type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'chi
 export function ButtonLink({
   variant = 'primary',
   fullWidth = false,
+  compact = false,
   iconLeft,
   iconRight,
   className,
@@ -20,7 +22,7 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <a className={linkButtonClasses(variant, fullWidth, className)} {...rest}>
+    <a className={linkButtonClasses(variant, fullWidth, className, compact)} {...rest}>
       {iconLeft}
       <span>{children}</span>
       {iconRight}

@@ -2,9 +2,16 @@ import { lazy, Suspense } from 'react';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
 import { HomeHeroMobile } from './components/home/HomeHeroMobile';
+import { Home } from './screens/Home';
 import { AppShell } from './components/layout/AppShell';
 import { TabBar } from './components/layout/TabBar';
-import { DEMO_MEMBRE, DEMO_COMMUNAUTE, DEMO_STATISTIQUES, MODE_DEMO } from './lib/demoData';
+import {
+  DEMO_LIVE,
+  DEMO_MEMBRE,
+  DEMO_COMMUNAUTE,
+  DEMO_STATISTIQUES,
+  MODE_DEMO,
+} from './lib/demoData';
 import { OfflineBanner } from './components/ui/OfflineBanner';
 import { ToastProvider } from './components/ui/ToastProvider';
 
@@ -24,7 +31,13 @@ export function App() {
         </Suspense>
       ) : MODE_DEMO ? (
         <AppShell membre={DEMO_MEMBRE}>
-          {(cle) => <p className="text-ink-doux">Écran « {cle} » (démo)</p>}
+          {(cle) =>
+            cle === 'accueil' ? (
+              <Home live={DEMO_LIVE} />
+            ) : (
+              <p className="text-ink-doux">Écran « {cle} » (démo)</p>
+            )
+          }
         </AppShell>
       ) : (
         <main className="min-h-screen overflow-hidden">

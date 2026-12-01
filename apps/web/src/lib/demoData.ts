@@ -29,3 +29,8 @@ export const DEMO_MEMBRE = {
   notificationsNonLues: true,
   messagesNonLus: 3,
 };
+
+export type LiveAVenir = { titre: string; quand: string };
+
+/** Libellés de la maquette, utilisés comme exemple en développement uniquement (Q14). */
+export const DEMO_LIVE: LiveAVenir = { titre: 'Couples en Scène', quand: 'Ce soir • 20h00' };
