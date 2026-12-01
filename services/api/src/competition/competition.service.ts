@@ -614,9 +614,48 @@ export class CompetitionService {
       eligible.push({ ...couple, pch: points._sum.amount ?? 0 });
     }
 
+    const cycleParticipations = eligible.length
+      ? await this.prisma.challengeParticipation.findMany({
+          where: {
+            coupleId: { in: eligible.map((entry) => entry.id) },
+            status: ChallengeParticipationStatus.VALIDATED,
+            evaluatedAt: { gte: cycleStart, lte: cycleEnd },
+            challenge: { seasonId },
+          },
+          include: { challenge: true },
+        })
+      : [];
+    const cycleTieBreaks = new Map<string, {
+      mainVictories: number;
+      victories: number;
+      objectives: number;
+      mainPerformance: number;
+      completedChallenges: number;
+    }>();
+    for (const item of cycleParticipations) {
+      const tie = cycleTieBreaks.get(item.coupleId) ?? {
+        mainVictories: 0, victories: 0, objectives: 0, mainPerformance: 0, completedChallenges: 0,
+      };
+      tie.completedChallenges += 1;
+      if (item.objectiveAchieved) tie.objectives += 1;
+      if (item.victory) tie.victories += 1;
+      if (item.victory && item.challenge.isMain) tie.mainVictories += 1;
+      if (item.challenge.isMain && item.coupleScore !== null) {
+        tie.mainPerformance = Math.max(tie.mainPerformance, item.coupleScore);
+      }
+      cycleTieBreaks.set(item.coupleId, tie);
+    }
+    const emptyTieBreak = {
+      mainVictories: 0, victories: 0, objectives: 0, mainPerformance: 0, completedChallenges: 0,
+    };
     const changes: Array<{ coupleId: string; from: CompetitionDivision; to: CompetitionDivision }> = [];
     for (const division of divisionOrder) {
-      const group = eligible.filter((entry) => entry.division === division).sort((a, b) => b.pch - a.pch);
+      const group = eligible
+        .filter((entry) => entry.division === division)
+        .sort((a, b) =>
+          b.pch - a.pch ||
+          compareCompetitionRankings(cycleTieBreaks.get(a.id) ?? emptyTieBreak, cycleTieBreaks.get(b.id) ?? emptyTieBreak),
+        );
       const index = divisionOrder.indexOf(division);
       if (index < divisionOrder.length - 1) {
         let count = Math.round(group.length * 0.2);
