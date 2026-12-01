@@ -243,7 +243,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                       {TYPE_LABELS[challenge.type]}
                     </span>
                     {challenge.isMain ? (
-                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+                      <span
+                        className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"
+                      >
                         Défi principal ×2
                       </span>
                     ) : null}
@@ -267,12 +269,16 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                       {busyId === challenge.id ? 'Inscription…' : 'Inscrire mon couple'}
                     </button>
                   ) : challenge.participation.status === 'VALIDATED' ? (
-                    <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+                    <p
+                      className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"
+                    >
                       Résultat validé par l’équipe.
                     </p>
                   ) : challenge.participation.status === 'REJECTED' ||
                     challenge.participation.status === 'VOIDED' ? (
-                    <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+                    <p
+                      className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800"
+                    >
                       Cette participation n’a pas été validée.
                     </p>
                   ) : challenge.participation.submittedByMe ? (
@@ -337,7 +343,9 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
             <ol className="mt-5 divide-y divide-violet/10">
               {ranking.slice(0, 10).map((entry) => (
                 <li key={entry.coupleId} className="flex items-center gap-3 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tag text-sm font-extrabold text-violet">
+                  <span
+                    className="grid size-9 shrink-0 place-items-center rounded-full bg-tag text-sm font-extrabold text-violet"
+                  >
                     {entry.rank}
                   </span>
                   <div className="min-w-0 flex-1">
