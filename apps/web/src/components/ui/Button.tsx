@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
+import { Spinner } from './Spinner';
 
 export type ButtonVariant = 'primary' | 'outline' | 'success';
 
@@ -53,14 +54,7 @@ export function Button({
       )}
       {...rest}
     >
-      {loading ? (
-        <span
-          aria-hidden="true"
-          className="size-5 shrink-0 animate-spin rounded-full border-2 border-dashed border-white"
-        />
-      ) : (
-        iconLeft
-      )}
+      {loading ? <Spinner className="text-white" /> : iconLeft}
       <span>{children}</span>
       {loading ? null : iconRight}
     </button>
