@@ -452,6 +452,7 @@ model CompetitionSeason {
   createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   challenges   CompetitionChallenge[]
   pointEntries CompetitionPointEntry[]
+  divisionCycles CompetitionDivisionCycle[]
 
   @@index([status, startsAt, endsAt])
   @@map("competition_seasons")
@@ -544,4 +545,19 @@ model ChallengeSubmission {
   @@unique([participationId, userId])
   @@index([userId, submittedAt])
   @@map("challenge_submissions")
+}
+
+
+model CompetitionDivisionCycle {
+  id        String            @id @default(uuid()) @db.Uuid
+  seasonId  String            @map("season_id") @db.Uuid
+  startsAt  DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime          @map("ends_at") @db.Timestamptz(3)
+  createdById String          @map("created_by_id") @db.Uuid
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  season    CompetitionSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+
+  @@unique([seasonId, startsAt])
+  @@index([seasonId, endsAt])
+  @@map("competition_division_cycles")
 }
