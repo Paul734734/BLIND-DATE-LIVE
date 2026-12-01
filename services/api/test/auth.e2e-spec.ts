@@ -499,6 +499,20 @@ describe('Identity HTTP flow', () => {
       .expect(200);
     expect(couple.body.partner.firstName).toBe('Samuel');
 
+    const sent = await request(server())
+      .post('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .send({ content: 'Bonjour, comment allez-vous ?' })
+      .expect(201);
+    expect(sent.body.content).toBe('Bonjour, comment allez-vous ?');
+
+    const received = await request(server())
+      .get('/api/v1/couples/me/messages')
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .expect(200);
+    expect(received.body.messages).toHaveLength(1);
+    expect(received.body.messages[0].readAt).toBeTruthy();
+
     const remainingProposals = await request(server())
       .get('/api/v1/matching/proposals')
       .set('Authorization', `Bearer ${memberOneAccess}`)
