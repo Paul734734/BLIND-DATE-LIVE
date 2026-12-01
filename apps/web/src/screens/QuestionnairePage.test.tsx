@@ -67,9 +67,12 @@ describe('QuestionnairePage', () => {
         answers: {},
         completedAt: null,
       })
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ completedAt: '2026-12-01T00:00:00.000Z', complete: true });
 
     render(<QuestionnairePage />);
+    await waitFor(() => expect(apiRequestMock).toHaveBeenCalledTimes(3));
 
     fireEvent.click(await screen.findByRole('radio', { name: 'Oui' }));
     expect(screen.getByText('Quel genre musical appréciez-vous ?')).toBeInTheDocument();
@@ -79,7 +82,7 @@ describe('QuestionnairePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Valider mes réponses' }));
 
     await waitFor(() => {
-      expect(apiRequestMock).toHaveBeenCalledTimes(2);
+      expect(apiRequestMock).toHaveBeenCalledTimes(4);
     });
     expect(apiRequestMock).toHaveBeenLastCalledWith(
       '/matching/questionnaire/current/answers',
