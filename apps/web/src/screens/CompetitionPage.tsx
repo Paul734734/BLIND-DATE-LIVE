@@ -10,6 +10,7 @@ type Challenge = {
   isMain: boolean;
   opensAt: string;
   closesAt: string;
+  participation: { id: string; status: string; submittedByMe: boolean } | null;
 };
 
 type Progress = {
@@ -62,6 +63,7 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [responses, setResponses] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -107,6 +109,35 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
         requestError instanceof Error
           ? requestError.message
           : 'L’inscription au défi a échoué.',
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const submitResponse = async (participationId: string, challengeId: string) => {
+    const response = responses[challengeId]?.trim();
+    if (!response) {
+      setError('Saisissez votre réponse avant de l’envoyer.');
+      return;
+    }
+    setBusyId(challengeId);
+    setError(null);
+    setNotice(null);
+    try {
+      await apiRequest(
+        `/competition/participations/${participationId}/submit`,
+        { method: 'POST', body: JSON.stringify({ response }) },
+        accessToken,
+      );
+      setNotice('Votre réponse a été enregistrée. Votre partenaire doit également répondre.');
+      setResponses((current) => ({ ...current, [challengeId]: '' }));
+      await load();
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'L’envoi de la réponse a échoué.',
       );
     } finally {
       setBusyId(null);
@@ -205,14 +236,54 @@ export function CompetitionPage({ classement = false }: { classement?: boolean }
                   <p className="mt-3 text-xs font-semibold text-ink-doux">
                     Clôture : {formaterDate(challenge.closesAt)}
                   </p>
-                  <button
-                    type="button"
-                    disabled={busyId === challenge.id || !progress?.couple}
-                    onClick={() => void participate(challenge.id)}
-                    className="mt-4 min-h-11 w-full rounded-full bg-violet px-5 text-sm font-extrabold text-white transition hover:bg-violet-vif disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                  >
-                    {busyId === challenge.id ? 'Inscription…' : 'Inscrire mon couple'}
-                  </button>
+                  {!challenge.participation ? (
+                    <button
+                      type="button"
+                      disabled={busyId === challenge.id || !progress?.couple}
+                      onClick={() => void participate(challenge.id)}
+                      className="mt-4 min-h-11 w-full rounded-full bg-violet px-5 text-sm font-extrabold text-white transition hover:bg-violet-vif disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    >
+                      {busyId === challenge.id ? 'Inscription…' : 'Inscrire mon couple'}
+                    </button>
+                  ) : challenge.participation.status === 'VALIDATED' ? (
+                    <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+                      Résultat validé par l’équipe.
+                    </p>
+                  ) : challenge.participation.status === 'REJECTED' ||
+                    challenge.participation.status === 'VOIDED' ? (
+                    <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+                      Cette participation n’a pas été validée.
+                    </p>
+                  ) : challenge.participation.submittedByMe ? (
+                    <p className="mt-4 rounded-xl bg-tag/70 p-3 text-sm font-semibold text-violet">
+                      Votre réponse est enregistrée. Votre partenaire doit également répondre.
+                    </p>
+                  ) : (
+                    <div className="mt-4">
+                      <label htmlFor={`response-${challenge.id}`} className="mb-2 block text-sm font-bold text-ink">
+                        Votre réponse
+                      </label>
+                      <textarea
+                        id={`response-${challenge.id}`}
+                        rows={3}
+                        maxLength={5000}
+                        value={responses[challenge.id] ?? ''}
+                        onChange={(event) =>
+                          setResponses((current) => ({ ...current, [challenge.id]: event.target.value }))
+                        }
+                        className="w-full rounded-carte border border-violet/20 bg-white p-3 text-sm text-ink outline-none focus:border-violet"
+                        placeholder="Écrivez votre réponse…"
+                      />
+                      <button
+                        type="button"
+                        disabled={busyId === challenge.id || !responses[challenge.id]?.trim()}
+                        onClick={() => void submitResponse(challenge.participation!.id, challenge.id)}
+                        className="mt-3 min-h-11 w-full rounded-full bg-violet px-5 text-sm font-extrabold text-white transition hover:bg-violet-vif disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                      >
+                        {busyId === challenge.id ? 'Envoi…' : 'Envoyer ma réponse'}
+                      </button>
+                    </div>
+                  )}
                   {!progress?.couple ? (
                     <p className="mt-2 text-xs text-ink-doux">Un couple actif est nécessaire pour participer.</p>
                   ) : null}
