@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { ApiRequestOptions } from '../lib/api';
 
 export type AuthUser = {
   id: string;
@@ -22,6 +23,7 @@ export type AuthContextValue = {
   setSession: (session: AuthResponse) => void;
   clearSession: () => void;
   refreshSession: () => Promise<AuthResponse>;
+  request: <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
   logout: () => Promise<void>;
 };
 
