@@ -556,7 +556,7 @@ describe('Identity HTTP flow', () => {
       .get('/api/v1/couples/me')
       .set('Authorization', `Bearer ${memberOneAccess}`)
       .expect(200);
-    expect(dissolved.body).toBeNull();
+    expect(dissolved.body).toEqual({});
 
     const remainingProposals = await request(server())
       .get('/api/v1/matching/proposals')
