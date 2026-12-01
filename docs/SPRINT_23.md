@@ -3,6 +3,7 @@
 ## Référence fonctionnelle
 
 Cahier des charges — espace couple et échanges privés :
+
 - Une conversation privée entre les deux partenaires.
 - Messages texte persistés.
 - Notifications internes.
