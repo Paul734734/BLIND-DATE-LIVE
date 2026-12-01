@@ -10,6 +10,7 @@ import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
+import { MatchingModule } from './matching/matching.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { QuestionnaireModule } from './questionnaire/questionnaire.module';
     HealthModule,
     ProfilesModule,
     QuestionnaireModule,
+    MatchingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
