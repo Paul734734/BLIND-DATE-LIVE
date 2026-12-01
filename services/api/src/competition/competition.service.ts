@@ -342,6 +342,53 @@ export class CompetitionService {
     });
   }
 
+  async voidParticipation(participationId: string, reason: string, actorId: string) {
+    const participation = await this.prisma.challengeParticipation.findUnique({
+      where: { id: participationId },
+      include: { pointEntries: true },
+    });
+    if (!participation) throw new NotFoundException('Participation introuvable.');
+    if (participation.status !== ChallengeParticipationStatus.VALIDATED) {
+      throw new ConflictException('Seul un résultat validé peut être annulé.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const entries = await tx.competitionPointEntry.findMany({
+        where: { participationId },
+      });
+      if (entries.length > 0) {
+        await tx.competitionPointEntry.createMany({
+          data: entries.map((entry) => ({
+            seasonId: entry.seasonId,
+            coupleId: entry.coupleId,
+            userId: entry.userId,
+            challengeId: entry.challengeId,
+            participationId,
+            pointType: entry.pointType,
+            amount: -entry.amount,
+            periodKey: entry.periodKey,
+            eventKey: `reversal:${entry.eventKey}`,
+            reason: `Annulation : ${reason.trim()}`.slice(0, 180),
+          })),
+        });
+      }
+      const updated = await tx.challengeParticipation.update({
+        where: { id: participationId },
+        data: { status: ChallengeParticipationStatus.VOIDED },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId,
+          action: 'COMPETITION_RESULT_VOIDED',
+          resource: 'challenge_participation',
+          resourceId: participationId,
+          metadata: { reason: reason.trim(), reversedEntries: entries.length },
+        },
+      });
+      return { participation: updated, reversedEntries: entries.length };
+    });
+  }
+
   async awardWeeklyTournamentWinner(seasonId: string, coupleId: string, actorId: string, weekKey?: string) {
     const season = await this.getSeason(seasonId);
     if (season.status !== CompetitionSeasonStatus.ACTIVE) {
