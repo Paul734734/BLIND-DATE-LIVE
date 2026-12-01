@@ -487,41 +487,48 @@ export class CompetitionService {
     });
     if (!couple) throw new NotFoundException('Couple actif introuvable.');
     const eventKey = `weekly-tournament:${seasonId}:${periodKey}:${coupleId}`;
-    return this.prisma.$transaction(async (tx) => {
-      await tx.competitionPointEntry.create({
-        data: {
-          seasonId,
-          coupleId,
-          pointType: CompetitionPointType.PCH,
-          amount: 100,
-          periodKey,
-          eventKey: `${eventKey}:PCH`,
-          reason: 'Victoire du tournoi hebdomadaire',
-        },
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.competitionPointEntry.create({
+          data: {
+            seasonId,
+            coupleId,
+            pointType: CompetitionPointType.PCH,
+            amount: 100,
+            periodKey,
+            eventKey: `${eventKey}:PCH`,
+            reason: 'Victoire du tournoi hebdomadaire',
+          },
+        });
+        await tx.competitionPointEntry.createMany({
+          data: [couple.userAId, couple.userBId].map((userId) => ({
+            seasonId,
+            coupleId,
+            userId,
+            pointType: CompetitionPointType.XP,
+            amount: 150,
+            periodKey,
+            eventKey: `${eventKey}:XP:${userId}`,
+            reason: 'Victoire du tournoi hebdomadaire',
+          })),
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId,
+            action: 'COMPETITION_WEEKLY_TOURNAMENT_WINNER',
+            resource: 'couple',
+            resourceId: coupleId,
+            metadata: { seasonId, periodKey },
+          },
+        });
+        return { coupleId, periodKey, pch: 100, xpPerPartner: 150 };
       });
-      await tx.competitionPointEntry.createMany({
-        data: [couple.userAId, couple.userBId].map((userId) => ({
-          seasonId,
-          coupleId,
-          userId,
-          pointType: CompetitionPointType.XP,
-          amount: 150,
-          periodKey,
-          eventKey: `${eventKey}:XP:${userId}`,
-          reason: 'Victoire du tournoi hebdomadaire',
-        })),
-      });
-      await tx.auditLog.create({
-        data: {
-          actorId,
-          action: 'COMPETITION_WEEKLY_TOURNAMENT_WINNER',
-          resource: 'couple',
-          resourceId: coupleId,
-          metadata: { seasonId, periodKey },
-        },
-      });
-      return { coupleId, periodKey, pch: 100, xpPerPartner: 150 };
-    });
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Le vainqueur du tournoi de cette semaine a déjà été enregistré.');
+      }
+      throw error;
+    }
   }
 
   async weeklyLeaderboard() {
@@ -592,7 +599,12 @@ export class CompetitionService {
     }
 
     const couples = await this.prisma.couple.findMany({
-      where: { status: CoupleStatus.ACTIVE, formedAt: { lte: cycleEnd } },
+      where: {
+        status: CoupleStatus.ACTIVE,
+        formedAt: { lte: cycleEnd },
+        userA: { status: AccountStatus.ACTIVE },
+        userB: { status: AccountStatus.ACTIVE },
+      },
       select: { id: true, division: true },
     });
     const eligible: Array<{ id: string; division: CompetitionDivision; pch: number }> = [];
@@ -677,23 +689,33 @@ export class CompetitionService {
       }
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      for (const change of changes) {
-        await tx.couple.update({
-          where: { id: change.coupleId },
-          data: { division: change.to, divisionUpdatedAt: new Date() },
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.competitionDivisionCycle.create({
+          data: { seasonId, startsAt: cycleStart, endsAt: cycleEnd, createdById: actorId },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId,
-            action: 'COMPETITION_DIVISION_MOVEMENT',
-            resource: 'couple',
-            resourceId: change.coupleId,
-            metadata: { from: change.from, to: change.to, seasonId, cycleStart, cycleEnd },
-          },
-        });
+        for (const change of changes) {
+          await tx.couple.update({
+            where: { id: change.coupleId },
+            data: { division: change.to, divisionUpdatedAt: new Date() },
+          });
+          await tx.auditLog.create({
+            data: {
+              actorId,
+              action: 'COMPETITION_DIVISION_MOVEMENT',
+              resource: 'couple',
+              resourceId: change.coupleId,
+              metadata: { from: change.from, to: change.to, seasonId, cycleStart, cycleEnd },
+            },
+          });
+        }
+      });
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Ce cycle de division a déjà été appliqué.');
       }
-    });
+      throw error;
+    }
     return { cycleStart, cycleEnd, eligibleCouples: eligible.length, movements: changes };
   }
 
