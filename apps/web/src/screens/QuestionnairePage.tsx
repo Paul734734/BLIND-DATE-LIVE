@@ -327,6 +327,76 @@ export function QuestionnairePage() {
         ) : null}
       </div>
 
+      {matchError ? (
+        <p
+          role="alert"
+          className="mb-5 rounded-carte bg-erreur-doux px-4 py-3 text-sm font-semibold text-erreur"
+        >
+          {matchError}
+        </p>
+      ) : null}
+
+      {couple ? (
+        <div className="mb-6 rounded-carte border border-violet/15 bg-gradient-to-r from-violet/10 to-magenta/10 p-5 shadow-carte sm:p-7">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet">
+            Votre couple est formé
+          </p>
+          <h2 className="mt-2 text-xl font-extrabold text-ink">
+            {couple.partner.firstName ?? 'Votre partenaire'}
+          </h2>
+          <p className="mt-1 text-sm text-ink-doux">
+            {couple.partner.city ?? 'Ville non renseignée'} · Compatibilité {couple.compatibilityScore} %
+          </p>
+        </div>
+      ) : null}
+
+      {proposals.map((proposal) => (
+        <div
+          key={proposal.id}
+          className="mb-6 rounded-carte border border-violet/15 bg-white/90 p-5 shadow-carte sm:p-7"
+        >
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet">
+            Proposition de matching
+          </p>
+          <h2 className="mt-2 text-xl font-extrabold text-ink">
+            Compatibilité : {proposal.compatibilityScore} %
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-doux">
+            L’identité et les informations personnelles de l’autre membre seront révélées uniquement après
+            votre accord mutuel.
+          </p>
+          {proposal.myDecision === 'ACCEPTED' ? (
+            <p className="mt-4 rounded-bouton bg-violet/10 px-4 py-3 text-sm font-semibold text-violet">
+              Votre accord est enregistré. En attente de la réponse de l’autre personne.
+            </p>
+          ) : (
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <Button
+                onClick={() => void decideProposal(proposal.id, 'accept')}
+                loading={decisionBusy}
+                disabled={decisionBusy}
+              >
+                Accepter la proposition
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => void decideProposal(proposal.id, 'reject')}
+                loading={decisionBusy}
+                disabled={decisionBusy}
+              >
+                Refuser sans pénalité
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {!couple && proposals.length === 0 && questionnaire?.completedAt ? (
+        <p className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-3 text-sm text-ink-doux">
+          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en compte.
+        </p>
+      ) : null}
+
       {error ? (
         <p
           role="alert"
