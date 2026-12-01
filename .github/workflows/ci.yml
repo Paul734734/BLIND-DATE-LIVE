@@ -53,6 +53,11 @@ jobs:
       NODE_ENV: test
       DATABASE_URL: postgresql://bdl:bdl_ci_password@localhost:5432/bdl_ci?schema=public
       PORT: 3000
+      JWT_ACCESS_SECRET: 01234567890123456789012345678901
+      JWT_REFRESH_SECRET: 12345678901234567890123456789012
+      OTP_HASH_SECRET: 23456789012345678901234567890123
+      OTP_PROVIDER: development
+      OTP_DEV_CODE: '123456'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
