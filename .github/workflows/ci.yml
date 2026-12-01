@@ -18,10 +18,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Preview frontend formatting
-        run: |
-          npx prettier --write apps/web/src/App.tsx apps/web/src/lib/api.ts apps/web/src/screens/AuthFlowPage.tsx apps/web/src/screens/MemberHome.tsx
-          git diff -- apps/web/src/App.tsx apps/web/src/lib/api.ts apps/web/src/screens/AuthFlowPage.tsx apps/web/src/screens/MemberHome.tsx
       - name: Format
         run: npm run format:check
       - name: ESLint
