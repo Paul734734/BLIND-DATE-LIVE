@@ -5,6 +5,7 @@ import { ProfileSettingsPage } from './screens/ProfileSettingsPage';
 import { QuestionnairePage } from './screens/QuestionnairePage';
 import { CouplePage } from './screens/CouplePage';
 import { NotificationsPage } from './screens/NotificationsPage';
+import { CompetitionPage } from './screens/CompetitionPage';
 import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
@@ -116,6 +117,8 @@ export function App() {
               <CouplePage />
             ) : cle === 'notifications' ? (
               <NotificationsPage />
+            ) : cle === 'defis' || cle === 'classement' ? (
+              <CompetitionPage classement={cle === 'classement'} />
             ) : cle === 'profil' ? (
               <ProfileSettingsPage />
             ) : (
