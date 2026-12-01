@@ -61,13 +61,13 @@ function ProfilMembre({ user }: { user: NonNullable<ReturnType<typeof useAuth>['
       <h1 className="text-2xl font-extrabold text-ink">Mon profil</h1>
       <div className="mt-6 space-y-4 rounded-carte border border-white/80 bg-white/85 p-6 shadow-carte">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux>
+          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux">
             Prénom ou pseudonyme
           </p>
           <p className="mt-1 font-semibold text-ink">{user.firstName ?? 'Non renseigné'}</p>
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux>
+          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux">
             Téléphone vérifié
           </p>
           <p className="mt-1 font-semibold text-ink">{user.phone}</p>
