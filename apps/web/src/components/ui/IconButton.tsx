@@ -16,7 +16,7 @@ export type IconButtonProps = Omit<
 };
 
 const BASE =
-  'inline-grid size-(--taille-bouton-rond) shrink-0 place-items-center rounded-bouton border-2 transition-[transform,box-shadow,background-color] duration-(--duree-base) ease-(--ease-standard) enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-doux enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-desactive disabled:text-desactive-texte disabled:shadow-none';
+  'inline-grid size-(--taille-bouton-rond) shrink-0 place-items-center rounded-rond border-2 transition-[transform,box-shadow,background-color] duration-(--duree-base) ease-(--ease-standard) enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-doux enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-desactive disabled:text-desactive-texte disabled:shadow-none';
 
 const VARIANTS: Record<IconButtonVariant, string> = {
   primary: 'border-transparent bg-violet text-white shadow-bouton enabled:hover:bg-violet-vif',

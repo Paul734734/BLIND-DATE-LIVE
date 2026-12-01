@@ -27,7 +27,7 @@ export function Gallery() {
       <Button
         variant="success"
         fullWidth
-        iconLeft={<Icon name="succes" size={22} className="text-succes" />}
+        iconLeft={<Icon name="succes" size={22} className="text-succes-icone" />}
       >
         Succès !
       </Button>
