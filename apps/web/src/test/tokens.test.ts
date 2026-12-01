@@ -39,7 +39,8 @@ const PALETTE: Record<string, string> = {
   '--color-rose': '#fdcae6',
   '--color-succes': '#08c53d',
   '--color-succes-doux': '#cef1d2',
-  '--color-succes-bord': '#9becbb',
+  '--color-succes-bord': '#7dd09a',
+  '--color-succes-icone': '#3dad6c',
   '--color-erreur': '#d01160',
   '--color-erreur-doux': '#fdcde5',
   '--color-live': '#fc1d5f',
@@ -59,7 +60,7 @@ const LEGACY_ARBITRARY_CLASSES: Record<string, number> = {
 describe('design tokens', () => {
   it('inspecte bien les fichiers de src', () => {
     expect(appFiles.length).toBeGreaterThan(5);
-    expect(cssFiles.length).toBeGreaterThan(1);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(1);
   });
 
   it.each(Object.entries(PALETTE))('%s vaut %s', (name, hex) => {

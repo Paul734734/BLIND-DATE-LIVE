@@ -53,7 +53,8 @@
   /* États */
   --color-succes: #08c53d; /* icône */
   --color-succes-doux: #cef1d2; /* fond */
-  --color-succes-bord: #9becbb;
+  --color-succes-bord: #7dd09a;
+  --color-succes-icone: #3dad6c; /* icône du bouton « Succès ! » */
   --color-erreur: #d01160; /* icône */
   --color-erreur-doux: #fdcde5; /* fond */
   --color-live: #fc1d5f; /* badge LIVE */
@@ -75,6 +76,7 @@
   /* Rayons */
   --radius-bouton: 9999px; /* boutons, pills, champs de recherche, tags */
   --radius-carte: 1.5rem; /* cartes, toasts */
+  --radius-rond: 1.25rem; /* boutons ronds à icône (carrés arrondis sur la maquette) */
   --radius-cadre: 2.5rem; /* cadres d'appareils, grands blocs */
 
   /* Ombres : douces, teintées violet (décalage 4–8 px, flou 16–32 px, 15–25 %) */
