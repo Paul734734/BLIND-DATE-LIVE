@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthFlowPage } from './screens/AuthFlowPage';
 import { MemberHome } from './screens/MemberHome';
+import { ProfileSettingsPage } from './screens/ProfileSettingsPage';
 import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
@@ -55,35 +56,6 @@ function useCurrentHash() {
   return hash;
 }
 
-function ProfilMembre({ user }: { user: NonNullable<ReturnType<typeof useAuth>['user']> }) {
-  return (
-    <section className="mx-auto max-w-3xl py-8">
-      <h1 className="text-2xl font-extrabold text-ink">Mon profil</h1>
-      <div className="mt-6 space-y-4 rounded-carte border border-white/80 bg-white/85 p-6 shadow-carte">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux">
-            Prénom ou pseudonyme
-          </p>
-          <p className="mt-1 font-semibold text-ink">{user.firstName ?? 'Non renseigné'}</p>
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux">
-            Téléphone vérifié
-          </p>
-          <p className="mt-1 font-semibold text-ink">{user.phone}</p>
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-texte-doux">Ville</p>
-          <p className="mt-1 font-semibold text-ink">{user.city ?? 'Non renseignée'}</p>
-        </div>
-      </div>
-      <p className="mt-4 text-sm text-ink-doux">
-        La modification du profil et les préférences seront disponibles dans un prochain module.
-      </p>
-    </section>
-  );
-}
-
 function ModuleEnPreparation({ nom }: { nom: string }) {
   return (
     <section className="mx-auto flex min-h-[50vh] max-w-3xl flex-col items-center justify-center py-12 text-center">
@@ -135,7 +107,7 @@ export function App() {
                 }}
               />
             ) : cle === 'profil' ? (
-              <ProfilMembre user={user} />
+              <ProfileSettingsPage />
             ) : (
               <ModuleEnPreparation
                 nom={

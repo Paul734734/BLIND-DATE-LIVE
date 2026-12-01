@@ -40,6 +40,8 @@ model User {
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   auditEvents       AuditLog[]
   sessions          Session[]
+  profile            MemberProfile?
+  matchingPreferences MatchingPreference?
 
   @@index([status, createdAt])
   @@index([city])
@@ -110,4 +112,31 @@ model Session {
   @@index([userId, revokedAt, expiresAt])
   @@index([familyId, revokedAt])
   @@map("sessions")
+}
+
+model MemberProfile {
+  id                       String   @id @default(uuid()) @db.Uuid
+  userId                   String   @unique @map("user_id") @db.Uuid
+  bio                      String?  @db.VarChar(500)
+  interests                String[] @default([])
+  values                   String[] @default([])
+  habits                   String[] @default([])
+  communicationStyle       String?  @map("communication_style") @db.VarChar(120)
+  relationshipExpectations String[] @default([]) @map("relationship_expectations")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("member_profiles")
+}
+
+model MatchingPreference {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  criteria  Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("matching_preferences")
 }
