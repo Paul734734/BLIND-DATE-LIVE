@@ -10,11 +10,23 @@ if (!container) {
   throw new Error('Élément #root introuvable');
 }
 
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(container);
+
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('gallery')) {
+  void import('./dev/UiGallery').then(({ UiGallery }) => {
+    root.render(
+      <StrictMode>
+        <UiGallery />
+      </StrictMode>,
+    );
+  });
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener(
