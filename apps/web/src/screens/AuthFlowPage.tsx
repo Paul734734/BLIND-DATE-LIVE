@@ -199,9 +199,7 @@ export function AuthFlowPage() {
         : 'Votre numéro de téléphone vous permet de créer un compte ou de vous connecter.';
 
   return (
-    <main
-      className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-6"
-    >
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-28 top-16 size-72 rounded-full bg-magenta/10 blur-3xl"
@@ -211,9 +209,7 @@ export function AuthFlowPage() {
         className="pointer-events-none absolute -right-24 bottom-10 size-80 rounded-full bg-violet-halo/20 blur-3xl"
       />
 
-      <section
-        className="relative w-full max-w-lg rounded-cadre border border-white/80 bg-white/85 p-6 shadow-doux backdrop-blur-xl sm:p-9"
-      >
+      <section className="relative w-full max-w-lg rounded-cadre border border-white/80 bg-white/85 p-6 shadow-doux backdrop-blur-xl sm:p-9">
         <div className="flex flex-col items-center text-center">
           <a href="#accueil" aria-label="Retour à l'accueil">
             <Logo className="h-16 w-auto" />
@@ -339,9 +335,7 @@ export function AuthFlowPage() {
               />
             </div>
 
-            <label
-              className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-doux"
-            >
+            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-doux">
               <input
                 type="checkbox"
                 checked={termsAccepted}
