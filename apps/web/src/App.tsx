@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
 import { HomeHeroMobile } from './components/home/HomeHeroMobile';
 import { Home } from './screens/Home';
+import { Matching } from './screens/Matching';
 import { AppShell } from './components/layout/AppShell';
 import { TabBar } from './components/layout/TabBar';
 import {
@@ -37,6 +38,8 @@ export function App() {
           {(cle) =>
             cle === 'accueil' ? (
               <Home live={DEMO_LIVE} evenements={DEMO_EVENEMENTS} />
+            ) : cle === 'matching' ? (
+              <Matching />
             ) : (
               <p className="text-ink-doux">Écran « {cle} » (démo)</p>
             )
