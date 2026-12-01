@@ -151,6 +151,7 @@ model User {
   reportsReviewed UserReport[] @relation("ReportReviewer")
   notifications Notification[]
   competitionPointEntries CompetitionPointEntry[]
+  challengeSubmissions ChallengeSubmission[]
 
   @@index([status, createdAt])
   @@index([city])
@@ -498,6 +499,7 @@ model ChallengeParticipation {
   challenge          CompetitionChallenge         @relation(fields: [challengeId], references: [id], onDelete: Restrict)
   couple             Couple                       @relation(fields: [coupleId], references: [id], onDelete: Restrict)
   pointEntries       CompetitionPointEntry[]
+  submissions        ChallengeSubmission[]
 
   @@unique([challengeId, coupleId])
   @@index([coupleId, status, evaluatedAt])
@@ -527,4 +529,19 @@ model CompetitionPointEntry {
   @@index([seasonId, pointType, coupleId])
   @@index([userId, pointType, createdAt])
   @@map("competition_point_entries")
+}
+
+
+model ChallengeSubmission {
+  id              String                @id @default(uuid()) @db.Uuid
+  participationId String                @map("participation_id") @db.Uuid
+  userId          String                @map("user_id") @db.Uuid
+  response        Json
+  submittedAt     DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  participation   ChallengeParticipation @relation(fields: [participationId], references: [id], onDelete: Restrict)
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([participationId, userId])
+  @@index([userId, submittedAt])
+  @@map("challenge_submissions")
 }
