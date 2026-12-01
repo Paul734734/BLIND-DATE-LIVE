@@ -372,6 +372,7 @@ export class MatchingService {
       include: {
         userA: { select: { id: true, firstName: true, city: true } },
         userB: { select: { id: true, firstName: true, city: true } },
+        proposal: { select: { score: true } },
       },
     });
     if (!couple) return null;
@@ -379,6 +380,7 @@ export class MatchingService {
     return {
       id: couple.id,
       formedAt: couple.formedAt,
+      compatibilityScore: couple.proposal.score,
       partner,
     };
   }
