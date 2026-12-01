@@ -2,7 +2,7 @@
 
 ## État actuel
 
-Le dépôt est un monorepo npm avec `apps/web`, une PWA React/TypeScript/Vite. PostgreSQL 16 et Redis 7 sont seulement lancés en développement via Docker Compose. Il n’y a aujourd’hui ni service backend ni package métier partagé. Voir [`AUDIT_INITIAL.md`](AUDIT_INITIAL.md).
+Le dépôt est un monorepo npm avec `apps/web`, une PWA React/TypeScript/Vite, et `services/api`, un service NestJS versionné sous `/api/v1`. PostgreSQL 16 et Redis 7 sont orchestrés en développement via Docker Compose. Prisma 6 gère le schéma et la migration initiale PostgreSQL. Les domaines métier restent à implémenter progressivement. Voir [`AUDIT_INITIAL.md`](AUDIT_INITIAL.md) et [`SPRINT_17.md`](SPRINT_17.md).
 
 ## Architecture cible par couches
 
@@ -68,7 +68,7 @@ Les relations physiques ne deviennent pas automatiquement des suppressions en ca
 
 - Vérifier le DOCX de référence, les contrats et la documentation officielle des prestataires.
 - Définir le fournisseur SMS, politique d’expiration/limitation OTP, durée et révocation des sessions.
-- Choisir l’ORM ou l’approche SQL, la stratégie de migrations et le fournisseur de stockage objet.
+- Choisir la stratégie de lockfile, le fournisseur de stockage objet, et les règles de gestion des migrations.
 - Définir les régions d’hébergement, objectifs RPO/RTO, durées de conservation et procédure d’effacement.
 - Valider les règles juridiques camerounaises, droit à l’image, concours, remboursements, taxes et commissions.
 - Obtenir les autorisations nécessaires pour paiements, diffusion, SMS, push et fournisseurs tiers.
