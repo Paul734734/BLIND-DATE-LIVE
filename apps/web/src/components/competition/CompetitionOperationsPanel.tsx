@@ -48,7 +48,9 @@ export function CompetitionOperationsPanel({ seasonId, active, accessToken, onDo
       setNotice('Bonus du tournoi attribué. Un seul vainqueur est accepté par semaine.');
       onDone();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Attribution du bonus impossible.');
+      setError(
+        requestError instanceof Error ? requestError.message : 'Attribution du bonus impossible.',
+      );
     } finally {
       setBusy(false);
     }
@@ -74,7 +76,9 @@ export function CompetitionOperationsPanel({ seasonId, active, accessToken, onDo
       setNotice('Cycle de division appliqué et historisé.');
       onDone();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Calcul des divisions impossible.');
+      setError(
+        requestError instanceof Error ? requestError.message : 'Calcul des divisions impossible.',
+      );
     } finally {
       setBusy(false);
     }
@@ -85,12 +89,18 @@ export function CompetitionOperationsPanel({ seasonId, active, accessToken, onDo
   return (
     <div className="mt-7">
       {error ? (
-        <p role="alert" className="mb-4 rounded-carte bg-rose-50 p-4 text-sm font-semibold text-rose-800">
+        <p
+          role="alert"
+          className="mb-4 rounded-carte bg-rose-50 p-4 text-sm font-semibold text-rose-800"
+        >
           {error}
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mb-4 rounded-carte bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+        <p
+          role="status"
+          className="mb-4 rounded-carte bg-emerald-50 p-4 text-sm font-semibold text-emerald-800"
+        >
           {notice}
         </p>
       ) : null}
