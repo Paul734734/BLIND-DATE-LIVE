@@ -2,6 +2,7 @@ import axe from 'axe-core';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
+import { AuthProvider } from '../auth/AuthContext';
 import { AppShell } from '../components/layout/AppShell';
 import { DEMO_COUPLE, DEMO_EVENEMENTS, DEMO_LIVE, DEMO_PROFIL } from '../lib/demoData';
 import { Couple } from '../screens/Couple';
@@ -21,7 +22,11 @@ async function violations(container: HTMLElement) {
 
 describe('accessibilité (axe-core)', () => {
   it('accueil visiteur', async () => {
-    const { container } = render(<App />);
+    const { container } = render(
+      <AuthProvider>
+        <App />
+      </AuthProvider>,
+    );
     expect(await violations(container)).toEqual([]);
   });
 
