@@ -6,6 +6,7 @@ import { Home } from './screens/Home';
 import { AppShell } from './components/layout/AppShell';
 import { TabBar } from './components/layout/TabBar';
 import {
+  DEMO_EVENEMENTS,
   DEMO_LIVE,
   DEMO_MEMBRE,
   DEMO_COMMUNAUTE,
@@ -33,7 +34,7 @@ export function App() {
         <AppShell membre={DEMO_MEMBRE}>
           {(cle) =>
             cle === 'accueil' ? (
-              <Home live={DEMO_LIVE} />
+              <Home live={DEMO_LIVE} evenements={DEMO_EVENEMENTS} />
             ) : (
               <p className="text-ink-doux">Écran « {cle} » (démo)</p>
             )

@@ -34,3 +34,7 @@ export type LiveAVenir = { titre: string; quand: string };
 
 /** Libellés de la maquette, utilisés comme exemple en développement uniquement (Q14). */
 export const DEMO_LIVE: LiveAVenir = { titre: 'Couples en Scène', quand: 'Ce soir • 20h00' };
+
+export const DEMO_EVENEMENTS = [
+  { id: 'demo-1', titre: 'Défi Couple Express', quand: '5 déc. • 19h00' },
+];
