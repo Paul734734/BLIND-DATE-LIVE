@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  MODERATOR
+  COMPETITION_ADMIN
+  FINANCE
+  SUPPORT
+  DIRECTION
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  CLOSED
+}
+
+model User {
+  id          String        @id @default(uuid()) @db.Uuid
+  phone       String        @unique @db.VarChar(20)
+  firstName   String?       @map("first_name") @db.VarChar(80)
+  birthDate   DateTime?     @map("birth_date") @db.Date
+  city        String?       @db.VarChar(100)
+  role        UserRole      @default(MEMBER)
+  status      AccountStatus @default(PENDING_VERIFICATION)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  auditEvents AuditLog[]
+
+  @@index([status, createdAt])
+  @@index([city])
+  @@map("users")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(120)
+  resource   String   @db.VarChar(120)
+  resourceId String?  @map("resource_id") @db.VarChar(120)
+  metadata   Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([resource, resourceId])
+  @@map("audit_logs")
+}

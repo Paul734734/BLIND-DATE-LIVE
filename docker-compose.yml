@@ -1,5 +1,4 @@
-# Infrastructure LOCALE de développement uniquement (PostgreSQL + Redis).
-# Les ports sont exposés sur 127.0.0.1 seulement.
+# Infrastructure locale de développement.
 name: blind-date-live
 
 services:
@@ -10,13 +9,13 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?définir POSTGRES_USER dans .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
       POSTGRES_DB: ${POSTGRES_DB:?définir POSTGRES_DB dans .env}
-      TZ: UTC # dates normalisées en UTC ; Africa/Douala appliqué côté serveur applicatif
+      TZ: UTC
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - bdl_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,12 +30,37 @@ services:
     volumes:
       - bdl_redisdata:/data
     healthcheck:
-      test: ['CMD-SHELL', 'REDISCLI_AUTH=$${REDIS_PASSWORD} redis-cli ping | grep PONG']
+      test: ['CMD-SHELL', 'REDISCLI_AUTH=${REDIS_PASSWORD} redis-cli ping | grep PONG']
       interval: 10s
       timeout: 5s
       retries: 5
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api/v1/health || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 volumes:
   bdl_pgdata:
