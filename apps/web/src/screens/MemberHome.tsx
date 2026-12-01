@@ -43,6 +43,17 @@ export function MemberHome({ user, onLogout }: MemberHomeProps) {
         </article>
       </div>
 
+      {['COMPETITION_ADMIN', 'DIRECTION', 'SUPER_ADMIN'].includes(user.role) ? (
+        <div className="mt-6 flex justify-end">
+          <a
+            href="#admin-competition"
+            className="inline-flex min-h-11 items-center rounded-full bg-violet px-5 text-sm font-extrabold text-white hover:bg-violet-vif"
+          >
+            Administration des compétitions
+          </a>
+        </div>
+      ) : null}
+
       <div className="mt-8 flex justify-end">
         <Button variant="outline" onClick={onLogout}>
           Se déconnecter
