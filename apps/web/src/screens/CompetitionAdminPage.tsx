@@ -95,7 +95,7 @@ export function CompetitionAdminPage() {
       const data = await apiRequest<Season[]>('/admin/competition/seasons', {}, accessToken);
       setSeasons(data);
       if (!seasonId && data.length > 0) {
-        setSeasonId(data[0].id);
+        setSeasonId(data[0]?.id ?? '');
       }
     } catch (requestError) {
       setError(
