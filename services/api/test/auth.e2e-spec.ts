@@ -164,4 +164,61 @@ describe('Identity HTTP flow', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(401);
   });
+  it('keeps profile details and matching preferences private to the authenticated member', async () => {
+    const phone = '+237699999994';
+    const registrationToken = await verifyNewPhone(phone);
+    const registration = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken,
+        firstName: 'Aline',
+        birthDate: '1998-05-12',
+        city: 'Douala',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+    const accessToken = registration.body.accessToken as string;
+
+    const initialProfile = await request(server())
+      .get('/api/v1/profiles/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    expect(initialProfile.body.firstName).toBe('Aline');
+    expect(initialProfile.body.profile.interests).toEqual([]);
+
+    const updatedProfile = await request(server())
+      .put('/api/v1/profiles/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        firstName: 'Aline',
+        city: 'Yaoundé',
+        bio: 'J’aime la musique et les découvertes.',
+        interests: ['Musique', 'Lecture'],
+        values: ['Respect', 'Honnêteté'],
+        habits: ['Sport'],
+        communicationStyle: 'Communication ouverte',
+        relationshipExpectations: ['Relation sérieuse'],
+      })
+      .expect(200);
+    expect(updatedProfile.body.city).toBe('Yaoundé');
+    expect(updatedProfile.body.profile.interests).toEqual(['Musique', 'Lecture']);
+
+    const preferences = await request(server())
+      .put('/api/v1/matching/preferences')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ criteria: { preferredTopics: ['Musique'], excludedCriteria: [] } })
+      .expect(200);
+    expect(preferences.body.criteria.preferredTopics).toEqual(['Musique']);
+
+    await request(server())
+      .get('/api/v1/matching/preferences')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    await request(server())
+      .get('/api/v1/profiles/me')
+      .expect(401);
+  });
+
 });
