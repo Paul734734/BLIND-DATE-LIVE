@@ -1,12 +1,13 @@
 import {
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   ServiceUnavailableException,
-  TooManyRequestsException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { OTP_PROVIDER } from '../auth.constants';
 import { OtpProvider } from '../interfaces/otp-provider.interface';
 import { createToken, hashToken, safeHashEquals } from '../utils/crypto.util';
@@ -52,10 +53,10 @@ export class OtpService {
     ]);
 
     if (sentToday >= dailyLimit) {
-      throw new TooManyRequestsException('Limite quotidienne de demandes atteinte. Réessayez demain.');
+      throw new HttpException('Limite quotidienne de demandes atteinte. Réessayez demain.', HttpStatus.TOO_MANY_REQUESTS);
     }
     if (latestChallenge && latestChallenge.resendAfter > now) {
-      throw new TooManyRequestsException('Veuillez patienter avant de demander un nouveau code.');
+      throw new HttpException('Veuillez patienter avant de demander un nouveau code.', HttpStatus.TOO_MANY_REQUESTS);
     }
 
     const code = this.config.get<string>('OTP_DEV_CODE', '123456');

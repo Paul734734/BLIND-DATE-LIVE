@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AccountStatus, User, UserRole } from '@prisma/client';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { OtpService } from './otp/otp.service';
 import { createId, createToken, hashToken } from './utils/crypto.util';
 import { isAdult } from './utils/age.util';
@@ -304,11 +304,7 @@ export class AuthService {
   }
 
   private signAccessToken(user: Pick<User, 'id' | 'role'>, sessionId: string) {
-    return this.jwt.signAsync({
-      sub: user.id,
-      sid: sessionId,
-      role: user.role,
-    });
+    return this.jwt.signAsync({ sub: user.id, sid: sessionId, role: user.role });
   }
 
   private toPublicUser(user: Pick<User, 'id' | 'phone' | 'firstName' | 'role' | 'status'>) {

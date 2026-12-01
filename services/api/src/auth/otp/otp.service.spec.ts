@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { OtpProvider } from '../interfaces/otp-provider.interface';
 import { hashToken } from '../utils/crypto.util';
 import { OtpService } from './otp.service';
