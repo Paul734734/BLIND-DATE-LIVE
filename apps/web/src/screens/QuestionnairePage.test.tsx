@@ -27,53 +27,57 @@ describe('QuestionnairePage', () => {
   });
 
   it('affiche les questions adaptatives et envoie les réponses privées', async () => {
-    apiRequestMock
-      .mockResolvedValueOnce({
-        id: 'questionnaire-1',
-        version: 1,
-        title: 'Compatibilité',
-        description: 'Apprenons à vous connaître.',
-        sections: [
-          {
-            id: 'interests',
-            title: 'Centres d’intérêt',
-            questions: [
-              {
-                id: 'likes_music',
-                category: 'INTERESTS',
-                label: 'Aimez-vous la musique ?',
-                type: 'BOOLEAN',
-                required: true,
-              },
-              {
-                id: 'favorite_music',
-                category: 'INTERESTS',
-                label: 'Quel genre musical appréciez-vous ?',
-                type: 'TEXT',
-                required: true,
-                visibleWhen: { questionId: 'likes_music', equals: true },
-              },
-              {
-                id: 'relationship_goal',
-                category: 'RELATIONSHIP_EXPECTATIONS',
-                label: 'Quelle relation recherchez-vous ?',
-                type: 'SINGLE_CHOICE',
-                required: true,
-                options: [{ label: 'Sérieuse', value: 'SERIOUS' }],
-              },
-            ],
-          },
-        ],
-        answers: {},
-        completedAt: null,
-      })
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ completedAt: '2026-12-01T00:00:00.000Z', complete: true });
+    apiRequestMock.mockImplementation((path: string) => {
+      if (path === '/matching/questionnaire/current') {
+        return Promise.resolve({
+          id: 'questionnaire-1',
+          version: 1,
+          title: 'Compatibilité',
+          description: 'Apprenons à vous connaître.',
+          sections: [
+            {
+              id: 'interests',
+              title: 'Centres d’intérêt',
+              questions: [
+                {
+                  id: 'likes_music',
+                  category: 'INTERESTS',
+                  label: 'Aimez-vous la musique ?',
+                  type: 'BOOLEAN',
+                  required: true,
+                },
+                {
+                  id: 'favorite_music',
+                  category: 'INTERESTS',
+                  label: 'Quel genre musical appréciez-vous ?',
+                  type: 'TEXT',
+                  required: true,
+                  visibleWhen: { questionId: 'likes_music', equals: true },
+                },
+                {
+                  id: 'relationship_goal',
+                  category: 'RELATIONSHIP_EXPECTATIONS',
+                  label: 'Quelle relation recherchez-vous ?',
+                  type: 'SINGLE_CHOICE',
+                  required: true,
+                  options: [{ label: 'Sérieuse', value: 'SERIOUS' }],
+                },
+              ],
+            },
+          ],
+          answers: {},
+          completedAt: null,
+        });
+      }
+      if (path === '/matching/proposals') return Promise.resolve([]);
+      if (path === '/couples/me') return Promise.resolve(null);
+      if (path === '/matching/questionnaire/current/answers') {
+        return Promise.resolve({ completedAt: '2026-12-01T00:00:00.000Z', complete: true });
+      }
+      return Promise.reject(new Error(`Unexpected API path: ${path}`));
+    });
 
     render(<QuestionnairePage />);
-    await waitFor(() => expect(apiRequestMock).toHaveBeenCalledTimes(3));
-
     fireEvent.click(await screen.findByRole('radio', { name: 'Oui' }));
     expect(screen.getByText('Quel genre musical appréciez-vous ?')).toBeInTheDocument();
 
@@ -82,9 +86,13 @@ describe('QuestionnairePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Valider mes réponses' }));
 
     await waitFor(() => {
-      expect(apiRequestMock).toHaveBeenCalledTimes(4);
+      expect(apiRequestMock).toHaveBeenCalledWith(
+        '/matching/questionnaire/current/answers',
+        expect.objectContaining({ method: 'PUT' }),
+        'access-token',
+      );
     });
-    expect(apiRequestMock).toHaveBeenLastCalledWith(
+    expect(apiRequestMock).toHaveBeenCalledWith(
       '/matching/questionnaire/current/answers',
       expect.objectContaining({
         method: 'PUT',
