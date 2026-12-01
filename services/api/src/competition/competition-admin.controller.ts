@@ -16,6 +16,21 @@ import { VoidParticipationDto } from './dto/void-participation.dto';
 export class CompetitionAdminController {
   constructor(private readonly competition: CompetitionService) {}
 
+  @Get('seasons')
+  listSeasons() {
+    return this.competition.listSeasons();
+  }
+
+  @Get('seasons/:seasonId/challenges')
+  listSeasonChallenges(@Param('seasonId') seasonId: string) {
+    return this.competition.listSeasonChallenges(seasonId);
+  }
+
+  @Get('challenges/:challengeId/participations')
+  listChallengeParticipations(@Param('challengeId') challengeId: string) {
+    return this.competition.listChallengeParticipations(challengeId);
+  }
+
   @Post('seasons')
   createSeason(@CurrentUser() user: AuthenticatedUser, @Body() input: CreateSeasonDto) {
     return this.competition.createSeason(input, user.id);
