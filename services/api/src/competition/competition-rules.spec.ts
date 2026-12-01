@@ -7,7 +7,7 @@ import {
 
 describe('competition rules', () => {
   it('calculates the normal challenge PCH and XP bars', () => {
-    expect(calculateChallengeAward(ChallengeType.DUO, {
+    expect(calculateChallengeAward(ChallengeType.DUO, false, {
       participationValid: true,
       objectiveAchieved: true,
       victory: true,
@@ -15,7 +15,7 @@ describe('competition rules', () => {
   });
 
   it('doubles PCH and applies the main challenge XP bonus', () => {
-    expect(calculateChallengeAward(ChallengeType.MAIN, {
+    expect(calculateChallengeAward(ChallengeType.DUO, true, {
       participationValid: true,
       objectiveAchieved: true,
       victory: true,
@@ -23,7 +23,7 @@ describe('competition rules', () => {
   });
 
   it('does not award points for an invalid participation', () => {
-    expect(calculateChallengeAward(ChallengeType.INDIVIDUAL, {
+    expect(calculateChallengeAward(ChallengeType.INDIVIDUAL, false, {
       participationValid: false,
       objectiveAchieved: false,
       victory: false,
