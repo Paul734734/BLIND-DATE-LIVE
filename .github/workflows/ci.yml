@@ -58,6 +58,7 @@ jobs:
       OTP_HASH_SECRET: 23456789012345678901234567890123
       OTP_PROVIDER: development
       OTP_DEV_CODE: '123456'
+      CORS_ORIGINS: http://localhost:5173
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,7 +74,7 @@ jobs:
         run: npm run prisma:migrate:deploy --prefix services/api
       - name: TypeScript
         run: npm run typecheck --prefix services/api
-      - name: Unit tests
+      - name: Unit and HTTP integration tests
         run: npm test --prefix services/api
       - name: Production build
         run: npm run build --prefix services/api

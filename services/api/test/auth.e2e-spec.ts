@@ -17,6 +17,7 @@ describe('Identity HTTP flow', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const server = () => app.getHttpServer();
+  const trustedOrigin = 'http://localhost:5173';
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -45,7 +46,9 @@ describe('Identity HTTP flow', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   async function verifyNewPhone(phone: string): Promise<string> {
@@ -114,6 +117,7 @@ describe('Identity HTTP flow', () => {
 
     const refreshed = await request(server())
       .post('/api/v1/auth/refresh')
+      .set('Origin', trustedOrigin)
       .set('Cookie', oldCookie)
       .expect(200);
 
@@ -122,11 +126,13 @@ describe('Identity HTTP flow', () => {
 
     await request(server())
       .post('/api/v1/auth/refresh')
+      .set('Origin', trustedOrigin)
       .set('Cookie', oldCookie)
       .expect(401);
 
     await request(server())
       .post('/api/v1/auth/refresh')
+      .set('Origin', trustedOrigin)
       .set('Cookie', newCookie)
       .expect(401);
   });

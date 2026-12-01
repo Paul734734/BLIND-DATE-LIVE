@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Ip,
@@ -87,6 +88,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
+    this.assertTrustedOrigin(request);
     const refreshToken = request.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
     if (!refreshToken) {
       throw new UnauthorizedException('Aucune session de renouvellement disponible.');
@@ -127,6 +129,19 @@ export class AuthController {
     @Param('id') sessionId: string,
   ) {
     return this.authService.revokeSession(user.id, sessionId);
+  }
+
+  private assertTrustedOrigin(request: Request) {
+    const origin = request.headers.origin;
+    const allowedOrigins = this.config
+      .get<string>('CORS_ORIGINS', '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+
+    if (!origin || !allowedOrigins.includes(origin)) {
+      throw new ForbiddenException('Origine non autorisée pour renouveler cette session.');
+    }
   }
 
   private sessionContext(request: Request) {
