@@ -151,6 +151,52 @@ describe('CompetitionService', () => {
     );
   });
 
+  it('preserves a fractional arithmetic mean for individual challenges', async () => {
+    prisma.challengeParticipation.findUnique.mockResolvedValue({
+      id: 'participation-individual',
+      challengeId: 'challenge-individual',
+      coupleId: 'couple-1',
+      status: ChallengeParticipationStatus.SUBMITTED,
+      challenge: {
+        id: 'challenge-individual',
+        seasonId: 'season-1',
+        title: 'Défi individuel',
+        type: ChallengeType.INDIVIDUAL,
+        isMain: false,
+        status: ChallengeStatus.CLOSED,
+        closesAt: new Date('2026-11-30T10:00:00.000Z'),
+        rubric: { successThreshold: 70, victoryThreshold: 90 },
+        season: { status: CompetitionSeasonStatus.ACTIVE },
+      },
+      couple: {
+        userAId: 'user-a',
+        userBId: 'user-b',
+        userA: {},
+        userB: {},
+      },
+      submissions: [{ id: 'submission-a' }, { id: 'submission-b' }],
+    });
+
+    const result = await service.evaluateParticipation(
+      'participation-individual',
+      {
+        participationValid: true,
+        objectiveAchieved: true,
+        victory: false,
+        scoreA: 75,
+        scoreB: 76,
+      },
+      'admin-1',
+    );
+
+    expect(result.award).toEqual({ pch: 15, xpPerPartner: 30 });
+    expect(transaction.challengeParticipation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ coupleScore: 75.5 }),
+      }),
+    );
+  });
+
   it('requires both partner responses before positive validation', async () => {
     prisma.challengeParticipation.findUnique.mockResolvedValue({
       id: 'participation-2',
