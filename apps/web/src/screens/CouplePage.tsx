@@ -26,6 +26,7 @@ export function CouplePage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
@@ -41,11 +42,14 @@ export function CouplePage() {
       if (activeCouple) {
         const conversation = await apiRequest<Conversation>('/couples/me/messages', {}, accessToken);
         setMessages(conversation.messages);
+        setBlocked(false);
       } else {
         setMessages([]);
+        setBlocked(false);
       }
       setError('');
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) setBlocked(true);
       setError(cause instanceof ApiError ? cause.message : 'Impossible de charger votre espace couple.');
     } finally {
       setLoading(false);
@@ -93,6 +97,7 @@ export function CouplePage() {
         method: 'POST',
         body: JSON.stringify({ userId: couple.partner.id, reason: 'Blocage depuis l’espace couple' }),
       }, accessToken);
+      setBlocked(true);
       setNotice('Cette personne est bloquée. La messagerie est maintenant suspendue.');
       await load();
     } catch (cause) {
@@ -223,10 +228,16 @@ export function CouplePage() {
               })}
               <div ref={bottomRef} />
             </div>
-            <form onSubmit={send} className="flex gap-2 border-t border-lavande bg-white p-3 sm:p-4">
-              <input className={INPUT} value={content} onChange={(event) => setContent(event.target.value)} placeholder="Écrire un message…" maxLength={5000} aria-label="Votre message" />
-              <Button type="submit" loading={sending} disabled={sending || !content.trim()}>Envoyer</Button>
-            </form>
+            {blocked ? (
+              <p className="border-t border-lavande bg-fond-doux px-4 py-4 text-center text-sm font-semibold text-ink-doux">
+                Cette conversation est suspendue à la suite d’un blocage.
+              </p>
+            ) : (
+              <form onSubmit={send} className="flex gap-2 border-t border-lavande bg-white p-3 sm:p-4">
+                <input className={INPUT} value={content} onChange={(event) => setContent(event.target.value)} placeholder="Écrire un message…" maxLength={5000} aria-label="Votre message" />
+                <Button type="submit" loading={sending} disabled={sending || !content.trim()}>Envoyer</Button>
+              </form>
+            )}
           </div>
         </>
       )}
