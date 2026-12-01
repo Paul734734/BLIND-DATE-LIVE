@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { apiRequest } from '../lib/api';
+import { CompetitionOperationsPanel } from '../components/competition/CompetitionOperationsPanel';
 
 type Season = {
   id: string;
@@ -659,6 +660,17 @@ export function CompetitionAdminPage() {
           </div>
         </article>
       </div>
+
+      <CompetitionOperationsPanel
+        seasonId={seasonId}
+        active={selectedSeason?.status === 'ACTIVE'}
+        accessToken={accessToken}
+        onDone={() => {
+          void loadSeasons();
+          void loadChallenges();
+          void loadParticipations();
+        }}
+      />
     </section>
   );
 }
