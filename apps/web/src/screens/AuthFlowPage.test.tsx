@@ -18,7 +18,7 @@ vi.mock('../lib/api', () => ({
   },
 }));
 
-vi.mock('../auth/useAuth', () => ({
+vi.mock('../auth/AuthContext', () => ({
   useAuth: () => ({ user: null, setSession: setSessionMock }),
 }));
 
