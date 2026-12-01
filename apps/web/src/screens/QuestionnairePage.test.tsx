@@ -96,6 +96,8 @@ describe('QuestionnairePage', () => {
       }),
       'access-token',
     );
-    expect(await screen.findByText('Questionnaire validé. Vos réponses restent confidentielles.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Questionnaire validé. Vos réponses restent confidentielles.'),
+    ).toBeInTheDocument();
   });
 });
