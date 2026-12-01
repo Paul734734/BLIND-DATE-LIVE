@@ -225,7 +225,8 @@ export function QuestionnairePage() {
   }, [accessToken]);
 
   useEffect(() => {
-    void loadMatches();
+    const timer = window.setTimeout(() => void loadMatches(), 0);
+    return () => window.clearTimeout(timer);
   }, [loadMatches]);
 
   const decideProposal = async (proposalId: string, decision: 'accept' | 'reject') => {
