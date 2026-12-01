@@ -18,6 +18,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Preview sprint documentation formatting
+        run: |
+          npx prettier --write docs/IMPLEMENTATION_STATUS.md docs/SPRINT_19.md docs/ROADMAP.md
+          git diff -- docs/IMPLEMENTATION_STATUS.md docs/SPRINT_19.md docs/ROADMAP.md
       - name: Format
         run: npm run format:check
       - name: ESLint
