@@ -33,6 +33,48 @@ const divisionOrder: CompetitionDivision[] = [
 export class CompetitionService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listSeasons() {
+    return this.prisma.competitionSeason.findMany({
+      include: { _count: { select: { challenges: true } } },
+      orderBy: { number: 'desc' },
+    });
+  }
+
+  async listSeasonChallenges(seasonId: string) {
+    await this.getSeason(seasonId);
+    return this.prisma.competitionChallenge.findMany({
+      where: { seasonId },
+      include: { _count: { select: { participations: true } } },
+      orderBy: [{ opensAt: 'asc' }, { version: 'asc' }],
+    });
+  }
+
+  async listChallengeParticipations(challengeId: string) {
+    await this.getChallenge(challengeId);
+    return this.prisma.challengeParticipation.findMany({
+      where: { challengeId },
+      include: {
+        couple: {
+          select: {
+            id: true,
+            userA: { select: { firstName: true } },
+            userB: { select: { firstName: true } },
+          },
+        },
+        submissions: {
+          select: {
+            id: true,
+            response: true,
+            submittedAt: true,
+            user: { select: { firstName: true } },
+          },
+          orderBy: { submittedAt: 'asc' },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
   async createSeason(input: CreateSeasonDto, actorId: string) {
     const startsAt = new Date(input.startsAt);
     const endsAt = new Date(input.endsAt);
