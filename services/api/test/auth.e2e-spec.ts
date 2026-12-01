@@ -3,10 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
-import { APP_GUARD } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { hashToken } from '../src/auth/utils/crypto.util';
+import { createId, createToken, hashToken } from '../src/auth/utils/crypto.util';
 
 function cookiePair(header: string | string[] | undefined): string {
   const value = Array.isArray(header) ? header[0] : header;
@@ -23,12 +23,7 @@ describe('Identity HTTP flow', () => {
   const trustedOrigin = 'http://localhost:5173';
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    })
-      .overrideProvider(APP_GUARD)
-      .useValue({ canActivate: () => true })
-      .compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -80,24 +75,43 @@ describe('Identity HTTP flow', () => {
     return verification.body.registrationToken as string;
   }
 
-  async function verifyNewPhoneSeeded(phone: string): Promise<string> {
+  async function createTestMember(
+    phone: string,
+    firstName: string,
+    role: 'MEMBER' | 'DIRECTION' = 'MEMBER',
+  ) {
     const now = new Date();
-    const secret = app.get(ConfigService).getOrThrow<string>('OTP_HASH_SECRET');
-    await prisma.otpChallenge.create({
+    const user = await prisma.user.create({
       data: {
         phone,
-        codeHash: hashToken(process.env.OTP_DEV_CODE ?? '123456', secret),
-        expiresAt: new Date(now.getTime() + 300_000),
-        resendAfter: new Date(now.getTime() - 1_000),
-        maxAttempts: 5,
+        firstName,
+        birthDate: new Date('1997-04-10T00:00:00.000Z'),
+        city: 'Yaoundé',
+        termsAcceptedAt: now,
+        privacyAcceptedAt: now,
+        adultConfirmedAt: now,
+        status: 'ACTIVE',
+        role,
       },
     });
-    const verification = await request(server())
-      .post('/api/v1/auth/otp/verify')
-      .send({ phone, code: process.env.OTP_DEV_CODE ?? '123456' })
-      .expect(200);
-    expect(verification.body.registrationRequired).toBe(true);
-    return verification.body.registrationToken as string;
+    const sessionId = createId();
+    const refreshToken = createToken(48);
+    const refreshSecret = app.get(ConfigService).getOrThrow<string>('JWT_REFRESH_SECRET');
+    await prisma.session.create({
+      data: {
+        id: sessionId,
+        userId: user.id,
+        familyId: createId(),
+        refreshTokenHash: hashToken(refreshToken, refreshSecret),
+        expiresAt: new Date(now.getTime() + 3_600_000),
+      },
+    });
+    const accessToken = await app.get(JwtService).signAsync({
+      sub: user.id,
+      sid: sessionId,
+      role: user.role,
+    });
+    return { user, accessToken };
   }
 
   it('verifies a phone and blocks an underage registration', async () => {
@@ -376,52 +390,16 @@ describe('Identity HTTP flow', () => {
   });
 
   it('creates one reciprocal proposal at the 90 percent threshold and forms a couple after two acceptances', async () => {
-    const adminToken = await verifyNewPhoneSeeded('+237699999996');
-    const adminRegistration = await request(server())
-      .post('/api/v1/auth/register')
-      .send({
-        registrationToken: adminToken,
-        firstName: 'Admin',
-        birthDate: '1990-01-01',
-        city: 'Yaoundé',
-        termsAccepted: true,
-        privacyAccepted: true,
-      })
-      .expect(201);
-    const adminId = adminRegistration.body.user.id as string;
-    const adminAccessToken = adminRegistration.body.accessToken as string;
-    await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
+    const admin = await createTestMember('+237699999996', 'Admin', 'DIRECTION');
+    const adminId = admin.user.id;
+    const adminAccessToken = admin.accessToken;
 
-    const memberOneToken = await verifyNewPhoneSeeded('+237699999997');
-    const memberOne = await request(server())
-      .post('/api/v1/auth/register')
-      .send({
-        registrationToken: memberOneToken,
-        firstName: 'Mireille',
-        birthDate: '1997-04-10',
-        city: 'Yaoundé',
-        termsAccepted: true,
-        privacyAccepted: true,
-      })
-      .expect(201);
-
-    const memberTwoToken = await verifyNewPhoneSeeded('+237699999998');
-    const memberTwo = await request(server())
-      .post('/api/v1/auth/register')
-      .send({
-        registrationToken: memberTwoToken,
-        firstName: 'Samuel',
-        birthDate: '1996-08-14',
-        city: 'Douala',
-        termsAccepted: true,
-        privacyAccepted: true,
-      })
-      .expect(201);
-
-    const memberOneId = memberOne.body.user.id as string;
-    const memberTwoId = memberTwo.body.user.id as string;
-    const memberOneAccess = memberOne.body.accessToken as string;
-    const memberTwoAccess = memberTwo.body.accessToken as string;
+    const memberOne = await createTestMember('+237699999997', 'Mireille');
+    const memberTwo = await createTestMember('+237699999998', 'Samuel');
+    const memberOneId = memberOne.user.id;
+    const memberTwoId = memberTwo.user.id;
+    const memberOneAccess = memberOne.accessToken;
+    const memberTwoAccess = memberTwo.accessToken;
 
     const questionnaire = await prisma.questionnaireVersion.create({
       data: {
@@ -529,41 +507,13 @@ describe('Identity HTTP flow', () => {
   });
 
   it('does not propose members who explicitly excluded one another', async () => {
-    const adminRegistrationToken = await verifyNewPhoneSeeded('+237699999989');
-    const admin = await request(server())
-      .post('/api/v1/auth/register')
-      .send({
-        registrationToken: adminRegistrationToken,
-        firstName: 'Admin',
-        birthDate: '1990-01-01',
-        city: 'Yaoundé',
-        termsAccepted: true,
-        privacyAccepted: true,
-      })
-      .expect(201);
-    const adminId = admin.body.user.id as string;
-    const adminAccessToken = admin.body.accessToken as string;
-    await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
-
-    const registrationTokens = await Promise.all([
-      verifyNewPhoneSeeded('+237699999988'),
-      verifyNewPhoneSeeded('+237699999987'),
-    ]);
-    const members = [];
-    for (const [index, registrationToken] of registrationTokens.entries()) {
-      const member = await request(server())
-        .post('/api/v1/auth/register')
-        .send({
-          registrationToken,
-          firstName: index === 0 ? 'Nadia' : 'Jean',
-          birthDate: '1997-01-01',
-          city: 'Yaoundé',
-          termsAccepted: true,
-          privacyAccepted: true,
-        })
-        .expect(201);
-      members.push(member.body);
-    }
+    const admin = await createTestMember('+237699999989', 'Admin', 'DIRECTION');
+    const adminId = admin.user.id;
+    const adminAccessToken = admin.accessToken;
+    const members = [
+      await createTestMember('+237699999988', 'Nadia'),
+      await createTestMember('+237699999987', 'Jean'),
+    ];
 
     const questionnaire = await prisma.questionnaireVersion.create({
       data: {
