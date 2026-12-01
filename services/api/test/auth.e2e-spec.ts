@@ -5,6 +5,14 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
+function cookiePair(header: string | string[] | undefined): string {
+  const value = Array.isArray(header) ? header[0] : header;
+  if (!value) {
+    throw new Error('Le cookie de session est absent de la réponse.');
+  }
+  return value.split(';', 1)[0];
+}
+
 describe('Identity HTTP flow', () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -97,7 +105,7 @@ describe('Identity HTTP flow', () => {
     expect(registration.headers['set-cookie']).toBeDefined();
 
     const accessToken = registration.body.accessToken as string;
-    const oldCookie = (registration.headers['set-cookie'] as string[])[0].split(';')[0];
+    const oldCookie = cookiePair(registration.headers['set-cookie']);
 
     await request(server())
       .get('/api/v1/auth/me')
@@ -110,7 +118,7 @@ describe('Identity HTTP flow', () => {
       .expect(200);
 
     expect(refreshed.body.accessToken).toBeTruthy();
-    const newCookie = (refreshed.headers['set-cookie'] as string[])[0].split(';')[0];
+    const newCookie = cookiePair(refreshed.headers['set-cookie']);
 
     await request(server())
       .post('/api/v1/auth/refresh')
