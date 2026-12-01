@@ -296,6 +296,7 @@ export function QuestionnairePage() {
           ? 'Vos réponses ont été validées. Elles restent privées.'
           : 'Votre progression a été enregistrée.',
       );
+      if (complete) await loadMatches();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'Enregistrement impossible. Réessayez.');
     } finally {
@@ -397,10 +398,15 @@ export function QuestionnairePage() {
       ))}
 
       {!couple && proposals.length === 0 && questionnaire?.completedAt ? (
-        <p className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-3 text-sm text-ink-doux">
-          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
-          compte.
-        </p>
+        <div className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-4 text-sm text-ink-doux">
+          <p>
+            Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
+            compte.
+          </p>
+          <Button variant="outline" compact className="mt-3" onClick={() => void loadMatches()}>
+            Actualiser mes propositions
+          </Button>
+        </div>
       ) : null}
 
       {error ? (
