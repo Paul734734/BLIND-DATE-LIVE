@@ -20,6 +20,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { CreateSeasonDto } from './dto/create-season.dto';
 import { EvaluateParticipationDto } from './dto/evaluate-participation.dto';
+import { SubmitChallengeResponseDto } from './dto/submit-challenge-response.dto';
 import { calculateChallengeAward, compareCompetitionRankings, getDoualaWeekKey } from './competition-rules';
 
 const divisionOrder: CompetitionDivision[] = [
@@ -151,12 +152,13 @@ export class CompetitionService {
     return result;
   }
 
-  async listChallenges() {
+  async listChallenges(userId: string) {
     const now = new Date();
-    return this.prisma.competitionChallenge.findMany({
+    const challenges = await this.prisma.competitionChallenge.findMany({
       where: {
         status: ChallengeStatus.PUBLISHED,
         season: { status: CompetitionSeasonStatus.ACTIVE },
+        opensAt: { lte: now },
         closesAt: { gt: now },
       },
       select: {
@@ -171,6 +173,31 @@ export class CompetitionService {
         rubric: true,
       },
       orderBy: { opensAt: 'asc' },
+    });
+    const couple = await this.prisma.couple.findFirst({
+      where: { status: CoupleStatus.ACTIVE, OR: [{ userAId: userId }, { userBId: userId }] },
+      select: { id: true },
+    });
+    if (!couple || challenges.length === 0) {
+      return challenges.map((challenge) => ({ ...challenge, participation: null }));
+    }
+    const participations = await this.prisma.challengeParticipation.findMany({
+      where: { coupleId: couple.id, challengeId: { in: challenges.map((challenge) => challenge.id) } },
+      include: { submissions: { where: { userId }, select: { id: true } } },
+    });
+    const byChallenge = new Map(participations.map((item) => [item.challengeId, item]));
+    return challenges.map((challenge) => {
+      const participation = byChallenge.get(challenge.id);
+      return {
+        ...challenge,
+        participation: participation
+          ? {
+              id: participation.id,
+              status: participation.status,
+              submittedByMe: participation.submissions.length > 0,
+            }
+          : null,
+      };
     });
   }
 
@@ -205,6 +232,50 @@ export class CompetitionService {
     }
   }
 
+  async submitResponse(
+    userId: string,
+    participationId: string,
+    input: SubmitChallengeResponseDto,
+  ) {
+    const participation = await this.prisma.challengeParticipation.findUnique({
+      where: { id: participationId },
+      include: { challenge: true, couple: true },
+    });
+    if (!participation) throw new NotFoundException('Participation introuvable.');
+    if (participation.couple.userAId !== userId && participation.couple.userBId !== userId) {
+      throw new ForbiddenException('Cette participation ne concerne pas votre couple.');
+    }
+    const now = new Date();
+    if (participation.challenge.status !== ChallengeStatus.PUBLISHED ||
+        participation.challenge.opensAt > now || participation.challenge.closesAt <= now ||
+        ![ChallengeParticipationStatus.REGISTERED, ChallengeParticipationStatus.SUBMITTED].includes(participation.status)) {
+      throw new ConflictException('La période de réponse est fermée.');
+    }
+    try {
+      const submission = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.challengeSubmission.create({
+          data: {
+            participationId,
+            userId,
+            response: { text: input.response.trim() } as Prisma.InputJsonObject,
+          },
+          select: { id: true, submittedAt: true },
+        });
+        await tx.challengeParticipation.update({
+          where: { id: participationId },
+          data: { status: ChallengeParticipationStatus.SUBMITTED, submittedAt: now },
+        });
+        return created;
+      });
+      return { ...submission, status: ChallengeParticipationStatus.SUBMITTED };
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Votre réponse a déjà été envoyée et ne peut plus être modifiée.');
+      }
+      throw error;
+    }
+  }
+
   async evaluateParticipation(
     participationId: string,
     input: EvaluateParticipationDto,
@@ -215,6 +286,7 @@ export class CompetitionService {
       include: {
         challenge: { include: { season: true } },
         couple: { include: { userA: true, userB: true } },
+        submissions: { select: { id: true, userId: true } },
       },
     });
     if (!participation) throw new NotFoundException('Participation introuvable.');
@@ -225,6 +297,9 @@ export class CompetitionService {
     if (participation.challenge.status !== ChallengeStatus.CLOSED &&
         participation.challenge.closesAt > new Date()) {
       throw new ConflictException('Le défi doit être terminé avant son évaluation.');
+    }
+    if (input.participationValid && participation.submissions.length !== 2) {
+      throw new ConflictException('Les deux partenaires doivent avoir envoyé leur réponse avant validation.');
     }
     if (input.victory && !input.objectiveAchieved) {
       throw new BadRequestException('Une victoire exige un objectif réussi.');
