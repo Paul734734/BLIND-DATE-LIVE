@@ -92,7 +92,6 @@ enum ChallengeType {
   INDIVIDUAL
   DUO
   AI_SURPRISE
-  MAIN
 }
 
 enum ChallengeStatus {
@@ -463,6 +462,7 @@ model CompetitionChallenge {
   title         String           @db.VarChar(160)
   description   String?          @db.VarChar(2000)
   type          ChallengeType
+  isMain        Boolean          @default(false) @map("is_main")
   status        ChallengeStatus  @default(DRAFT)
   opensAt       DateTime         @map("opens_at") @db.Timestamptz(3)
   closesAt      DateTime         @map("closes_at") @db.Timestamptz(3)
