@@ -14,7 +14,6 @@ import {
   CompetitionPointType,
   CompetitionSeasonStatus,
   CoupleStatus,
-  UserRole,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
@@ -109,6 +108,7 @@ export class CompetitionService {
         title: input.title.trim(),
         description: input.description?.trim(),
         type: input.type,
+        isMain: input.isMain ?? false,
         opensAt,
         closesAt,
         rubric: input.rubric,
@@ -255,7 +255,7 @@ export class CompetitionService {
       objectiveAchieved,
       victory,
     };
-    const award = calculateChallengeAward(participation.challenge.type, outcome);
+    const award = calculateChallengeAward(participation.challenge.type, participation.challenge.isMain, outcome);
     const now = new Date();
     const periodKey = getDoualaWeekKey(now);
     const reason = participation.challenge.title.slice(0, 180);
@@ -572,8 +572,8 @@ export class CompetitionService {
       tie.completedChallenges += 1;
       if (item.objectiveAchieved) tie.objectives += 1;
       if (item.victory) tie.victories += 1;
-      if (item.victory && item.challenge.type === ChallengeType.MAIN) tie.mainVictories += 1;
-      if (item.challenge.type === ChallengeType.MAIN && item.coupleScore !== null) {
+      if (item.victory && item.challenge.isMain) tie.mainVictories += 1;
+      if (item.challenge.isMain && item.coupleScore !== null) {
         tie.mainPerformance = Math.max(tie.mainPerformance, item.coupleScore);
       }
       tieBreaks.set(item.coupleId, tie);
@@ -599,7 +599,7 @@ export class CompetitionService {
         throw new BadRequestException('Le barème individuel exige successThreshold et victoryThreshold entre 0 et 100.');
       }
     }
-    if ([ChallengeType.DUO, ChallengeType.AI_SURPRISE, ChallengeType.MAIN].includes(type)) {
+    if ([ChallengeType.DUO, ChallengeType.AI_SURPRISE].includes(type)) {
       const criteria = rubric.criteria;
       if (!Array.isArray(criteria) || criteria.length === 0) {
         throw new BadRequestException('Le barème doit contenir une grille de critères publiée avant le défi.');
