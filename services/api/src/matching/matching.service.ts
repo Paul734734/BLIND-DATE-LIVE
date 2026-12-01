@@ -9,6 +9,7 @@ import {
   CoupleStatus,
   MatchProposalStatus,
   MatchingScoringStatus,
+  NotificationType,
   Prisma,
   QuestionnaireStatus,
 } from '@prisma/client';
@@ -218,7 +219,7 @@ export class MatchingService {
           await tx.notification.createMany({
             data: [candidate.userAId, candidate.userBId].map((userId) => ({
               userId,
-              type: 'MATCH_PROPOSAL',
+              type: NotificationType.MATCH_PROPOSAL,
               title: 'Nouvelle proposition de matching',
               body: `Une proposition de compatibilité de ${candidate.score} % vous attend.`,
               payload: { proposalId: proposal.id },
@@ -342,7 +343,7 @@ export class MatchingService {
         await tx.notification.createMany({
           data: [current.userAId, current.userBId].map((memberId) => ({
             userId: memberId,
-            type: 'COUPLE_FORMED',
+            type: NotificationType.COUPLE_FORMED,
             title: 'Votre couple est formé',
             body: 'Votre accord est réciproque. Votre espace couple est disponible.',
             payload: { coupleId: couple.id },
