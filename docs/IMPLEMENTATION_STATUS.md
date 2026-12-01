@@ -26,6 +26,7 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; consi
 ### Phase 1 — Socle, PWA et identité : partiel avancé
 
 Présent :
+
 - Monorepo npm, PWA React/TypeScript/Vite, logo, tokens, composants, landing initiale et responsive de base.
 - PostgreSQL 16, Redis 7 et Docker Compose.
 - API NestJS versionnée sous `/api/v1`, Prisma 6, migrations PostgreSQL.
@@ -39,6 +40,7 @@ Présent :
 - Routes membres protégées ; aucune donnée de démonstration n'est présentée comme donnée réelle dans l'espace membre connecté.
 
 Preuves CI :
+
 - Sprint 17 : PR #10 fusionnée ; migration PostgreSQL, tests, typecheck et build réussis.
 - Sprint 18 : PR #11 fusionnée ; 19 tests backend unitaires/HTTP, typecheck, migration et build réussis.
 - Sprint 19 / PR #13 : jobs frontend et backend en conclusion `success`.
@@ -47,6 +49,7 @@ Preuves CI :
 - Docker Compose : configuration validée.
 
 Restant :
+
 - Intégrer un fournisseur SMS réel et ses identifiants sandbox.
 - Finaliser le texte légal des conditions et de la politique de confidentialité avant de demander un consentement de production.
 - Construire l'édition du profil, les préférences et le questionnaire privé.
