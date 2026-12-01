@@ -1,7 +1,7 @@
 CREATE TYPE "CompetitionSeasonStatus" AS ENUM ('DRAFT', 'PUBLISHED', 'ACTIVE', 'COMPLETED', 'ARCHIVED');
 CREATE TYPE "ChallengeType" AS ENUM ('INDIVIDUAL', 'DUO', 'AI_SURPRISE');
 CREATE TYPE "ChallengeStatus" AS ENUM ('DRAFT', 'PUBLISHED', 'CLOSED', 'CANCELLED');
-CREATE TYPE "ChallengeParticipationStatus" AS ENUM ('REGISTERED', 'SUBMITTED', 'VALIDATED', 'REJECTED');
+CREATE TYPE "ChallengeParticipationStatus" AS ENUM ('REGISTERED', 'SUBMITTED', 'VALIDATED', 'REJECTED', 'VOIDED');
 CREATE TYPE "CompetitionPointType" AS ENUM ('XP', 'PCH');
 CREATE TYPE "CompetitionDivision" AS ENUM ('BRONZE', 'SILVER', 'GOLD');
 
@@ -74,6 +74,7 @@ CREATE TABLE "competition_point_entries" (
 ALTER TABLE "couples" ADD COLUMN "division" "CompetitionDivision" NOT NULL DEFAULT 'BRONZE';
 ALTER TABLE "couples" ADD COLUMN "division_updated_at" TIMESTAMPTZ(3);
 
+CREATE UNIQUE INDEX "competition_seasons_one_active_key" ON "competition_seasons"("status") WHERE "status" = 'ACTIVE';
 CREATE UNIQUE INDEX "competition_seasons_number_key" ON "competition_seasons"("number");
 CREATE INDEX "competition_seasons_status_starts_at_ends_at_idx" ON "competition_seasons"("status", "starts_at", "ends_at");
 CREATE UNIQUE INDEX "competition_challenges_season_id_version_key" ON "competition_challenges"("season_id", "version");
