@@ -82,7 +82,7 @@ export function AuthFlowPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const dateMax = useMemo(dateLimiteMajeur, []);
+  const dateMax = useMemo(() => dateLimiteMajeur(), []);
 
   useEffect(() => {
     if (user) {
@@ -141,7 +141,9 @@ export function AuthFlowPage() {
         aller('#accueil');
       } else {
         const statut = result.accountStatus ?? 'indisponible';
-        setError(`Votre compte a le statut « ${statut} ». Contactez le support pour obtenir de l'aide.`);
+        setError(
+          `Votre compte a le statut « ${statut} ». Contactez le support pour obtenir de l'aide.`,
+        );
       }
     } catch (cause) {
       setError(messageErreur(cause));
@@ -312,7 +314,7 @@ export function AuthFlowPage() {
                 onChange={(event) => setBirthDate(event.target.value)}
                 required
               />
-              <p className="mt-1 text-xs text-texte-doux">La plateforme est réservée aux personnes majeures.</p>
+              <p className="mt-1 text-xs text-texte-doux>La plateforme est réservée aux personnes majeures.</p>
             </div>
             <div>
               <label htmlFor="city" className="text-sm font-bold text-ink">
@@ -349,14 +351,22 @@ export function AuthFlowPage() {
                 className="mt-1 size-4 accent-violet"
                 required
               />
-              <span>J’accepte la politique de confidentialité et le traitement de mes données.</span>
+              <span>
+                J’accepte la politique de confidentialité et le traitement de mes données.
+              </span>
             </label>
 
             <Button
               type="submit"
               fullWidth
               loading={loading}
-              disabled={!firstName.trim() || !birthDate || !city.trim() || !termsAccepted || !privacyAccepted}
+              disabled={
+                !firstName.trim() ||
+                !birthDate ||
+                !city.trim() ||
+                !termsAccepted ||
+                !privacyAccepted
+              }
               iconRight={<Icon name="fleche" size={18} />}
             >
               Créer mon compte
@@ -382,7 +392,8 @@ export function AuthFlowPage() {
                 required
               />
               <p className="mt-2 text-xs leading-relaxed text-texte-doux">
-                Saisissez votre numéro au format international. Un code à usage unique vous sera demandé.
+                Saisissez votre numéro au format international. Un code à usage unique vous sera
+                demandé.
               </p>
             </div>
             <Button
