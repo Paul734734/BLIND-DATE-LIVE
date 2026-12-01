@@ -1,22 +1,21 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
 import { App } from './App';
-import { AuthProvider } from './auth/AuthContext';
+import { renderWithAuth } from './test/renderWithAuth';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('Page d’accueil BLIND DATE LIVE', () => {
   it('affiche le logo et la navigation principale', () => {
-    render(
-      <AuthProvider>
-        <App />
-      </AuthProvider>,
-    );
+    renderWithAuth(<App />);
     expect(screen.getAllByAltText('Blind Date Live').length).toBeGreaterThan(0);
     expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toBeInTheDocument();
   });
 
   it('affiche le titre et les boutons de la section principale', () => {
-    render(<App />);
-    // Deux mises en page (desktop et mobile) sont rendues ; le CSS n'en affiche qu'une.
+    renderWithAuth(<App />);
     expect(
       screen.getAllByRole('heading', { level: 1, name: /trouvez l’amour, vivez l’aventure/i }),
     ).toHaveLength(2);
