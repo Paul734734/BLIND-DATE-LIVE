@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { HomeHeader } from './components/home/HomeHeader';
+import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
 import { OfflineBanner } from './components/ui/OfflineBanner';
 import { ToastProvider } from './components/ui/ToastProvider';
@@ -20,7 +20,7 @@ export function App() {
         </Suspense>
       ) : (
         <main className="min-h-screen overflow-hidden">
-          <HomeHeader />
+          <Header />
           <HomeHero />
         </main>
       )}
