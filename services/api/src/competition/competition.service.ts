@@ -122,6 +122,9 @@ export class CompetitionService {
     if (challenge.status !== ChallengeStatus.DRAFT) {
       throw new ConflictException('Seul un défi en brouillon peut être publié.');
     }
+    if (challenge.opensAt <= new Date() || challenge.closesAt <= new Date()) {
+      throw new ConflictException('Un défi doit être publié avant son ouverture.');
+    }
     if (challenge.season.status === CompetitionSeasonStatus.COMPLETED ||
         challenge.season.status === CompetitionSeasonStatus.ARCHIVED) {
       throw new ConflictException('La saison est clôturée.');
@@ -192,8 +195,11 @@ export class CompetitionService {
         data: { challengeId, coupleId: couple.id },
         select: { id: true, challengeId: true, status: true, createdAt: true },
       });
-    } catch {
-      throw new ConflictException('Ce couple est déjà inscrit à ce défi.');
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Ce couple est déjà inscrit à ce défi.');
+      }
+      throw error;
     }
   }
 
@@ -394,7 +400,12 @@ export class CompetitionService {
   }
 
   async weeklyLeaderboard() {
-    return this.buildLeaderboard(undefined, getDoualaWeekKey(new Date()));
+    const activeSeason = await this.prisma.competitionSeason.findFirst({
+      where: { status: CompetitionSeasonStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!activeSeason) return [];
+    return this.buildLeaderboard(activeSeason.id, getDoualaWeekKey(new Date()));
   }
 
   async seasonLeaderboard(seasonId: string) {
@@ -403,6 +414,10 @@ export class CompetitionService {
   }
 
   async myProgress(userId: string) {
+    const activeSeason = await this.prisma.competitionSeason.findFirst({
+      where: { status: CompetitionSeasonStatus.ACTIVE },
+      select: { id: true },
+    });
     const [xp, couple] = await Promise.all([
       this.prisma.competitionPointEntry.aggregate({
         where: { userId, pointType: CompetitionPointType.XP },
@@ -420,7 +435,7 @@ export class CompetitionService {
         _sum: { amount: true },
       }),
       this.prisma.competitionPointEntry.aggregate({
-        where: { coupleId: couple.id, pointType: CompetitionPointType.PCH },
+        where: { coupleId: couple.id, pointType: CompetitionPointType.PCH, ...(activeSeason ? { seasonId: activeSeason.id } : {}) },
         _sum: { amount: true },
       }),
     ]);
@@ -440,7 +455,7 @@ export class CompetitionService {
     const cycleStart = new Date(cycleStartInput);
     const cycleEnd = new Date(cycleEndInput);
     if (!Number.isFinite(cycleStart.getTime()) || !Number.isFinite(cycleEnd.getTime()) ||
-        cycleStart >= cycleEnd || cycleStart < season.startsAt || cycleEnd > season.endsAt) {
+        cycleStart >= cycleEnd || cycleStart < season.startsAt || cycleEnd > season.endsAt || cycleEnd > new Date()) {
       throw new BadRequestException('Cycle de division invalide.');
     }
 
