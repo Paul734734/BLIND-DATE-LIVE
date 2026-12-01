@@ -95,6 +95,20 @@ export class CompetitionService {
     if (season.status !== CompetitionSeasonStatus.ACTIVE || season.endsAt > new Date()) {
       throw new ConflictException('La saison active doit avoir atteint sa date de clôture.');
     }
+    const [openChallenges, pendingParticipations] = await Promise.all([
+      this.prisma.competitionChallenge.count({
+        where: { seasonId, status: ChallengeStatus.PUBLISHED },
+      }),
+      this.prisma.challengeParticipation.count({
+        where: {
+          challenge: { seasonId },
+          status: { in: [ChallengeParticipationStatus.REGISTERED, ChallengeParticipationStatus.SUBMITTED] },
+        },
+      }),
+    ]);
+    if (openChallenges > 0 || pendingParticipations > 0) {
+      throw new ConflictException('Fermez tous les défis et évaluez les participations avant la clôture de saison.');
+    }
     const completed = await this.prisma.competitionSeason.update({
       where: { id: seasonId },
       data: { status: CompetitionSeasonStatus.COMPLETED },
@@ -105,7 +119,7 @@ export class CompetitionService {
 
   async createChallenge(input: CreateChallengeDto, actorId: string) {
     const season = await this.getSeason(input.seasonId);
-    if (season.status !== CompetitionSeasonStatus.DRAFT && season.status !== CompetitionSeasonStatus.PUBLISHED) {
+    if (season.status !== CompetitionSeasonStatus.DRAFT && season.status !== CompetitionSeasonStatus.PUBLISHED && season.status !== CompetitionSeasonStatus.ACTIVE) {
       throw new ConflictException('La saison ne permet plus de créer des défis.');
     }
     const opensAt = new Date(input.opensAt);
@@ -310,6 +324,9 @@ export class CompetitionService {
     if (participation.status === ChallengeParticipationStatus.VALIDATED ||
         participation.status === ChallengeParticipationStatus.REJECTED) {
       throw new ConflictException('Cette participation a déjà été évaluée.');
+    }
+    if (participation.challenge.season.status !== CompetitionSeasonStatus.ACTIVE) {
+      throw new ConflictException('La saison est clôturée.');
     }
     if (participation.challenge.status !== ChallengeStatus.CLOSED &&
         participation.challenge.closesAt > new Date()) {
@@ -577,13 +594,19 @@ export class CompetitionService {
       }),
     ]);
     if (!couple) return { xp: xp._sum.amount ?? 0, couple: null };
+    if (!activeSeason) {
+      return {
+        xp: xp._sum.amount ?? 0,
+        couple: { id: couple.id, division: couple.division, pchThisWeek: 0, pcsSeasonTotal: 0 },
+      };
+    }
     const [weekly, season] = await Promise.all([
       this.prisma.competitionPointEntry.aggregate({
         where: {
           coupleId: couple.id,
           pointType: CompetitionPointType.PCH,
           periodKey: getDoualaWeekKey(new Date()),
-          ...(activeSeason ? { seasonId: activeSeason.id } : {}),
+          seasonId: activeSeason.id,
         },
         _sum: { amount: true },
       }),
@@ -605,6 +628,9 @@ export class CompetitionService {
 
   async applyDivisionCycle(seasonId: string, cycleStartInput: string, cycleEndInput: string, actorId: string) {
     const season = await this.getSeason(seasonId);
+    if (season.status !== CompetitionSeasonStatus.ACTIVE) {
+      throw new ConflictException('La saison doit être active pour appliquer les divisions.');
+    }
     const cycleStart = new Date(cycleStartInput);
     const cycleEnd = new Date(cycleEndInput);
     const twoWeeksMs = 14 * 24 * 60 * 60 * 1000;
@@ -820,7 +846,7 @@ export class CompetitionService {
       const success = rubric.successThreshold;
       const victory = rubric.victoryThreshold;
       if (typeof success !== 'number' || typeof victory !== 'number' ||
-          success < 0 || victory > 100 || success > victory) {
+          success < 0 || success > 100 || victory < 0 || victory > 100 || success > victory) {
         throw new BadRequestException('Le barème individuel exige successThreshold et victoryThreshold entre 0 et 100.');
       }
     }
