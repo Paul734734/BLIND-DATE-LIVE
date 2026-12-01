@@ -26,16 +26,20 @@ enum AccountStatus {
 }
 
 model User {
-  id          String        @id @default(uuid()) @db.Uuid
-  phone       String        @unique @db.VarChar(20)
-  firstName   String?       @map("first_name") @db.VarChar(80)
-  birthDate   DateTime?     @map("birth_date") @db.Date
-  city        String?       @db.VarChar(100)
-  role        UserRole      @default(MEMBER)
-  status      AccountStatus @default(PENDING_VERIFICATION)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  auditEvents AuditLog[]
+  id                String        @id @default(uuid()) @db.Uuid
+  phone             String        @unique @db.VarChar(20)
+  firstName         String?       @map("first_name") @db.VarChar(80)
+  birthDate         DateTime?     @map("birth_date") @db.Date
+  city              String?       @db.VarChar(100)
+  termsAcceptedAt   DateTime?     @map("terms_accepted_at") @db.Timestamptz(3)
+  privacyAcceptedAt DateTime?     @map("privacy_accepted_at") @db.Timestamptz(3)
+  adultConfirmedAt  DateTime?     @map("adult_confirmed_at") @db.Timestamptz(3)
+  role              UserRole      @default(MEMBER)
+  status            AccountStatus @default(PENDING_VERIFICATION)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  auditEvents       AuditLog[]
+  sessions          Session[]
 
   @@index([status, createdAt])
   @@index([city])
@@ -56,4 +60,54 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([resource, resourceId])
   @@map("audit_logs")
+}
+
+model OtpChallenge {
+  id               String    @id @default(uuid()) @db.Uuid
+  phone            String    @db.VarChar(20)
+  codeHash         String    @map("code_hash") @db.VarChar(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts         Int       @default(0)
+  maxAttempts      Int       @map("max_attempts")
+  resendAfter      DateTime  @map("resend_after") @db.Timestamptz(3)
+  consumedAt       DateTime? @map("consumed_at") @db.Timestamptz(3)
+  verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(3)
+  requestedIp      String?   @map("requested_ip") @db.VarChar(64)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phone, createdAt])
+  @@index([requestedIp, createdAt])
+  @@index([expiresAt, consumedAt])
+  @@map("otp_challenges")
+}
+
+model RegistrationTicket {
+  id        String    @id @default(uuid()) @db.Uuid
+  phone     String    @db.VarChar(20)
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phone, createdAt])
+  @@index([expiresAt, consumedAt])
+  @@map("registration_tickets")
+}
+
+model Session {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  refreshTokenHash    String    @unique @map("refresh_token_hash") @db.VarChar(64)
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  userAgent           String?   @map("user_agent") @db.VarChar(500)
+  ipAddress           String?   @map("ip_address") @db.VarChar(64)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([familyId, revokedAt])
+  @@map("sessions")
 }
