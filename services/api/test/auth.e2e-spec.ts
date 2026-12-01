@@ -1,9 +1,11 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { hashToken } from '../src/auth/utils/crypto.util';
 
 function cookiePair(header: string | string[] | undefined): string {
   const value = Array.isArray(header) ? header[0] : header;
@@ -70,6 +72,26 @@ describe('Identity HTTP flow', () => {
       .send({ phone, code: process.env.OTP_DEV_CODE ?? '123456' })
       .expect(200);
 
+    expect(verification.body.registrationRequired).toBe(true);
+    return verification.body.registrationToken as string;
+  }
+
+  async function verifyNewPhoneSeeded(phone: string): Promise<string> {
+    const now = new Date();
+    const secret = app.get(ConfigService).getOrThrow<string>('OTP_HASH_SECRET');
+    await prisma.otpChallenge.create({
+      data: {
+        phone,
+        codeHash: hashToken(process.env.OTP_DEV_CODE ?? '123456', secret),
+        expiresAt: new Date(now.getTime() + 300_000),
+        resendAfter: new Date(now.getTime() - 1_000),
+        maxAttempts: 5,
+      },
+    });
+    const verification = await request(server())
+      .post('/api/v1/auth/otp/verify')
+      .send({ phone, code: process.env.OTP_DEV_CODE ?? '123456' })
+      .expect(200);
     expect(verification.body.registrationRequired).toBe(true);
     return verification.body.registrationToken as string;
   }
@@ -350,7 +372,7 @@ describe('Identity HTTP flow', () => {
   });
 
   it('creates one reciprocal proposal at the 90 percent threshold and forms a couple after two acceptances', async () => {
-    const adminToken = await verifyNewPhone('+237699999996');
+    const adminToken = await verifyNewPhoneSeeded('+237699999996');
     const adminRegistration = await request(server())
       .post('/api/v1/auth/register')
       .send({
@@ -366,7 +388,7 @@ describe('Identity HTTP flow', () => {
     const adminAccessToken = adminRegistration.body.accessToken as string;
     await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
 
-    const memberOneToken = await verifyNewPhone('+237699999997');
+    const memberOneToken = await verifyNewPhoneSeeded('+237699999997');
     const memberOne = await request(server())
       .post('/api/v1/auth/register')
       .send({
@@ -379,7 +401,7 @@ describe('Identity HTTP flow', () => {
       })
       .expect(201);
 
-    const memberTwoToken = await verifyNewPhone('+237699999998');
+    const memberTwoToken = await verifyNewPhoneSeeded('+237699999998');
     const memberTwo = await request(server())
       .post('/api/v1/auth/register')
       .send({
@@ -503,7 +525,7 @@ describe('Identity HTTP flow', () => {
   });
 
   it('does not propose members who explicitly excluded one another', async () => {
-    const adminRegistrationToken = await verifyNewPhone('+237699999989');
+    const adminRegistrationToken = await verifyNewPhoneSeeded('+237699999989');
     const admin = await request(server())
       .post('/api/v1/auth/register')
       .send({
@@ -520,8 +542,8 @@ describe('Identity HTTP flow', () => {
     await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
 
     const registrationTokens = await Promise.all([
-      verifyNewPhone('+237699999988'),
-      verifyNewPhone('+237699999987'),
+      verifyNewPhoneSeeded('+237699999988'),
+      verifyNewPhoneSeeded('+237699999987'),
     ]);
     const members = [];
     for (const [index, registrationToken] of registrationTokens.entries()) {
