@@ -49,7 +49,7 @@ export function Gallery() {
 
       <h2 className="mt-4 text-lead font-extrabold">Transitions &amp; États</h2>
       <Toast variant="succes" onClose={() => undefined}>
-        Profil enregistré avec succès !
+        {'Profil enregistré avec succès\u00a0!'}
       </Toast>
       <Toast variant="erreur" onRetry={() => undefined}>
         Connexion perdue. Vérifiez votre réseau.
@@ -57,7 +57,9 @@ export function Gallery() {
       <div className="flex flex-wrap gap-3">
         <Button
           variant="outline"
-          onClick={() => notify({ variant: 'succes', message: 'Profil enregistré avec succès !' })}
+          onClick={() =>
+            notify({ variant: 'succes', message: 'Profil enregistré avec succès\u00a0!' })
+          }
         >
           Toast succès
         </Button>
