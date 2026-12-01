@@ -1,8 +1,9 @@
 # État de réalisation
 
 Dernière revue : 1er décembre 2026.
+
 - Sprint 17 — PR #10 fusionnée dans `main` (fondations NestJS/Prisma).
-- Sprint 18 — PR #11, branche `sprint/18-identity-auth`, commit `acb1be6`, CI frontend/backend réussie ; intégration en attente.
+- Sprint 18 — PR #11, branche `sprint/18-identity-auth`, commit `acb1be6`, CI frontend/backend réussie.
 
 Ce document distingue les éléments présents dans le dépôt des fonctions réellement opérationnelles en production.
 
@@ -25,6 +26,7 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; consi
 ### Phase 1 — Socle et identité : partiel avancé
 
 Présent :
+
 - Monorepo npm, PWA React/TypeScript, logo, tokens, composants, landing et écrans de démonstration.
 - PostgreSQL 16, Redis 7 et Docker Compose.
 - API NestJS versionnée `/api/v1`, Prisma 6 et migrations PostgreSQL.
@@ -35,10 +37,12 @@ Présent :
 - Déconnexion, consultation/révocation des sessions et guards JWT/RBAC initiaux.
 
 Preuves CI :
+
 - Sprint 17, PR #10 fusionnée : frontend et backend réussis ; migration PostgreSQL, tests, typecheck et build réussis.
 - Sprint 18, PR #11 : frontend et backend terminés avec succès ; migration PostgreSQL, typecheck, build et 19 tests unitaires/HTTP réussis.
 
 Restant :
+
 - Intégrer un véritable fournisseur SMS ; le mode local n'envoie aucun message et utilise le code de développement configuré.
 - Construire les écrans PWA d'inscription, OTP, connexion, onboarding, profil et gestion de session.
 - Tester visuellement aux largeurs 320–1920 px.
