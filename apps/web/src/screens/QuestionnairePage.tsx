@@ -15,6 +15,20 @@ type Question = {
   visibleWhen?: { questionId: string; equals: string | number | boolean };
 };
 
+type MatchProposal = {
+  id: string;
+  compatibilityScore: number;
+  createdAt: string;
+  myDecision: 'ACCEPTED' | 'WAITING';
+};
+
+type ActiveCouple = {
+  id: string;
+  formedAt: string;
+  compatibilityScore: number;
+  partner: { id: string; firstName: string | null; city: string | null };
+};
+
 type Questionnaire = {
   id: string;
   version: number;
@@ -161,6 +175,10 @@ export function QuestionnairePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [proposals, setProposals] = useState<MatchProposal[]>([]);
+  const [couple, setCouple] = useState<ActiveCouple | null>(null);
+  const [matchError, setMatchError] = useState('');
+  const [decisionBusy, setDecisionBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -188,6 +206,51 @@ export function QuestionnairePage() {
       active = false;
     };
   }, [accessToken]);
+
+
+  const loadMatches = async () => {
+    if (!accessToken) return;
+    try {
+      const [nextProposals, nextCouple] = await Promise.all([
+        apiRequest<MatchProposal[]>('/matching/proposals', {}, accessToken),
+        apiRequest<ActiveCouple | null>('/couples/me', {}, accessToken),
+      ]);
+      setProposals(nextProposals);
+      setCouple(nextCouple);
+      setMatchError('');
+    } catch (cause) {
+      setMatchError(cause instanceof ApiError ? cause.message : 'Impossible de charger vos propositions.');
+    }
+  };
+
+  useEffect(() => {
+    void loadMatches();
+  }, [accessToken]);
+
+  const decideProposal = async (proposalId: string, decision: 'accept' | 'reject') => {
+    if (!accessToken) return;
+    setDecisionBusy(true);
+    setMatchError('');
+    try {
+      const result = await apiRequest<{ status: string; coupleFormed?: boolean }>(
+        `/matching/proposals/${proposalId}/${decision}`,
+        { method: 'POST' },
+        accessToken,
+      );
+      if (decision === 'reject') {
+        setSuccess('Proposition refusée. Aucune pénalité ne vous est appliquée.');
+      } else if (result.coupleFormed) {
+        setSuccess('Votre accord est réciproque. Votre couple est maintenant formé.');
+      } else {
+        setSuccess('Votre accord est enregistré. Nous attendons la réponse de l’autre personne.');
+      }
+      await loadMatches();
+    } catch (cause) {
+      setMatchError(cause instanceof ApiError ? cause.message : 'Votre décision n’a pas pu être enregistrée.');
+    } finally {
+      setDecisionBusy(false);
+    }
+  };
 
   const questions = useMemo(
     () => (questionnaire ? visibles(questionnaire, answers) : []),
