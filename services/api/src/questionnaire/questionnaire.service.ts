@@ -231,6 +231,9 @@ export class QuestionnaireService {
 
     const ids = new Set<string>();
     const questions = this.questions(definition);
+    if (definition.sections.some((section) => !section || typeof section !== 'object')) {
+      throw new BadRequestException('Une section du questionnaire est invalide.');
+    }
     const positions = new Map(questions.map((question, index) => [question.id, index]));
     if (questions.length === 0 || questions.length > 150) {
       throw new BadRequestException('Le questionnaire doit contenir entre 1 et 150 questions.');
@@ -357,6 +360,7 @@ export class QuestionnaireService {
       }
       if (question.type === 'MULTIPLE_CHOICE' && (
         !Array.isArray(value) ||
+        new Set(value).size !== value.length ||
         value.some((choice) => typeof choice !== 'string' || !question.options?.some((option) => option.value === choice))
       )) {
         throw new BadRequestException(`La réponse à « ${question.label} » est invalide.`);
@@ -376,7 +380,7 @@ export class QuestionnaireService {
   }
 
   private isEmptyAnswer(value: unknown) {
-    return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+    return value === undefined || value === null || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0);
   }
 
   private visibleSections(definition: QuestionnaireDefinition, answers: Record<string, unknown>) {
@@ -395,7 +399,9 @@ export class QuestionnaireService {
 
   private questions(definition: QuestionnaireDefinition) {
     return Array.isArray(definition?.sections)
-      ? definition.sections.flatMap((section) => Array.isArray(section.questions) ? section.questions : [])
+      ? definition.sections.flatMap((section) =>
+          section && Array.isArray(section.questions) ? section.questions : [],
+        )
       : [];
   }
 }
