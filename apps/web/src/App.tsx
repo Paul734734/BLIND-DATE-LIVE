@@ -3,12 +3,14 @@ import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
 import { HomeHeroMobile } from './components/home/HomeHeroMobile';
+import { Couple } from './screens/Couple';
 import { Home } from './screens/Home';
 import { Matching } from './screens/Matching';
 import { ProfileDetail } from './screens/ProfileDetail';
 import { AppShell } from './components/layout/AppShell';
 import { TabBar } from './components/layout/TabBar';
 import {
+  DEMO_COUPLE,
   DEMO_EVENEMENTS,
   DEMO_LIVE,
   DEMO_MEMBRE,
@@ -42,6 +44,8 @@ export function App() {
               <Home live={DEMO_LIVE} evenements={DEMO_EVENEMENTS} />
             ) : cle === 'matching' ? (
               <Matching />
+            ) : cle === 'couple' ? (
+              <Couple couple={DEMO_COUPLE} />
             ) : cle === 'profil' ? (
               <ProfileDetail profil={DEMO_PROFIL} />
             ) : (

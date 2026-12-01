@@ -50,6 +50,9 @@
   /* Coche « profil vérifié » */
   --color-verifie: #3830e0; /* mesuré sur la maquette (±8 niveaux) */
 
+  /* Flamme du streak */
+  --color-flamme: #f86030; /* mesuré sur la maquette (±8 niveaux) */
+
   /* Or (trophée) */
   --color-or: #f8d068; /* mesuré sur le trophée de la barre de stats */
 

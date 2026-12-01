@@ -61,3 +61,15 @@ export const DEMO_PROFIL: Profil = {
   enLigne: true,
   verifie: true,
 };
+
+export type CoupleInfo = {
+  /** Jours depuis la formation du couple. */
+  jours: number;
+  /** Jours consécutifs avec un défi officiel terminé ; affichage seul, sans effet sur les points. */
+  streak: number;
+  /** XP individuels des deux partenaires : « XP du couple » en est la somme (cahier §9.1). */
+  xpPartenaires: [number, number];
+  photo?: string;
+};
+
+export const DEMO_COUPLE: CoupleInfo = { jours: 23, streak: 23, xpPartenaires: [1300, 1150] };
