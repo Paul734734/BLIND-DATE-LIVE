@@ -18,6 +18,16 @@ export class CoupleChatService {
     const { couple, conversation } = await this.getActiveConversation(userId);
     await this.assertNotBlocked(couple.userAId, couple.userBId);
 
+    await this.prisma.message.updateMany({
+      where: {
+        conversationId: conversation.id,
+        senderId: { not: userId },
+        readAt: null,
+        deletedAt: null,
+      },
+      data: { readAt: new Date() },
+    });
+
     const messages = await this.prisma.message.findMany({
       where: { conversationId: conversation.id, deletedAt: null },
       orderBy: { createdAt: 'desc' },
@@ -30,16 +40,6 @@ export class CoupleChatService {
         createdAt: true,
         readAt: true,
       },
-    });
-
-    await this.prisma.message.updateMany({
-      where: {
-        conversationId: conversation.id,
-        senderId: { not: userId },
-        readAt: null,
-        deletedAt: null,
-      },
-      data: { readAt: new Date() },
     });
 
     return {
