@@ -1,10 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
+import { AuthProvider } from './auth/AuthContext';
 
 describe('Page d’accueil BLIND DATE LIVE', () => {
   it('affiche le logo et la navigation principale', () => {
-    render(<App />);
+    render(
+      <AuthProvider>
+        <App />
+      </AuthProvider>,
+    );
     expect(screen.getAllByAltText('Blind Date Live').length).toBeGreaterThan(0);
     expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toBeInTheDocument();
   });
