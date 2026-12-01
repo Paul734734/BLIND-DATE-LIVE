@@ -84,6 +84,17 @@
   --shadow-halo: 0 0 40px color-mix(in srgb, var(--color-magenta) 45%, transparent);
 
   --animate-entree: entree var(--duree-base) var(--ease-standard) both;
+  --animate-battement: battement 2.4s ease-in-out infinite;
+
+  @keyframes battement {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
 
   @keyframes entree {
     from {
