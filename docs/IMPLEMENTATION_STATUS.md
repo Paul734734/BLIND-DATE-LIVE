@@ -103,7 +103,7 @@ Restant : photos et vocaux via stockage privé, WebSocket, notifications push et
 
 ### Restant avant clôture du sprint
 
-- CI complète verte sur le commit `08e3b0c` : format, lint, typecheck, tests et build frontend ; génération/validation Prisma, migrations, typecheck, tests et build backend. Toute modification ultérieure doit repasser la CI.
+- CI complète verte sur le commit `e4047e5` : format, lint, typecheck, tests et build frontend ; génération/validation Prisma, migrations, typecheck, tests et build backend. Toute modification ultérieure doit repasser la CI.
 - Ajouter des tests HTTP d'intégration couvrant inscription, double réponse, évaluation, anti-doublon, annulation et mouvements de division.
 - Ajouter l'annulation des résultats et la consultation visuelle de l'historique d'audit dans le back-office.
 - Finaliser les recettes de départage, les cas de frontière de semaine Africa/Douala et les égalités de division.
