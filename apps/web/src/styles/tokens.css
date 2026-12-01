@@ -47,6 +47,15 @@
   --color-tag: #edd0fc; /* fond des tags */
   --color-en-ligne: #46274f; /* badge « En ligne » */
 
+  /* Coche « profil vérifié » */
+  --color-verifie: #3830e0; /* mesuré sur la maquette (±8 niveaux) */
+
+  /* Flamme du streak */
+  --color-flamme: #f86030; /* mesuré sur la maquette (±8 niveaux) */
+
+  /* Or (trophée) */
+  --color-or: #f8d068; /* mesuré sur le trophée de la barre de stats */
+
   /* Rose */
   --color-rose: #fdcae6; /* carte événement */
 
@@ -84,6 +93,30 @@
   --shadow-carte: 0 8px 24px color-mix(in srgb, var(--color-violet) 18%, transparent);
   --shadow-doux: 0 12px 32px color-mix(in srgb, var(--color-violet) 22%, transparent);
   --shadow-halo: 0 0 40px color-mix(in srgb, var(--color-magenta) 45%, transparent);
+
+  --animate-entree: entree var(--duree-base) var(--ease-standard) both;
+  --animate-battement: battement 2.4s ease-in-out infinite;
+
+  @keyframes battement {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes entree {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 :root {

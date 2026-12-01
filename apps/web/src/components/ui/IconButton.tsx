@@ -1,55 +1,48 @@
-import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
-import { cn } from '../../lib/cn';
-import { Icon } from './Icon';
-import type { LucideIcon } from './icons';
+import type { ButtonHTMLAttributes } from 'react';
+import { cx } from '../../lib/cx';
+import { Icon, type IconName } from './Icon';
 
-const iconButtonVariants = cva(
-  [
-    'inline-flex size-(--taille-bouton-rond) shrink-0 items-center justify-center rounded-rond',
-    'transition-[transform,box-shadow,background-color] duration-(--duree-base) ease-(--ease-standard)',
-    'enabled:cursor-pointer enabled:active:translate-y-px',
-    'disabled:cursor-not-allowed disabled:bg-desactive disabled:text-desactive-texte disabled:shadow-none',
-  ],
-  {
-    variants: {
-      variant: {
-        solid:
-          'bg-gradient-to-b from-violet-clair to-violet-vif text-white shadow-bouton enabled:hover:shadow-doux',
-        soft: 'bg-surface text-violet-nuit shadow-carte enabled:hover:bg-white enabled:hover:shadow-doux',
-      },
-    },
-    defaultVariants: { variant: 'soft' },
-  },
-);
+export type IconButtonVariant = 'primary' | 'soft' | 'refus';
 
-export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> &
-  VariantProps<typeof iconButtonVariants> & {
-    /** Nom accessible obligatoire : le bouton ne contient qu'une icône. */
-    label: string;
-    icon: LucideIcon;
-    filled?: boolean;
-  };
+export type IconButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'aria-label'
+> & {
+  icon: IconName;
+  label: string;
+  variant?: IconButtonVariant;
+  filled?: boolean;
+  pressed?: boolean;
+};
 
-/** Bouton rond à icône seule (cœur, envoyer, cadeau…) de la rangée « Boutons & États ». */
+const BASE =
+  'inline-grid size-(--taille-bouton-rond) shrink-0 place-items-center rounded-rond border-2 transition-[transform,box-shadow,background-color] duration-(--duree-base) ease-(--ease-standard) enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-doux enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-desactive disabled:text-desactive-texte disabled:shadow-none';
+
+const VARIANTS: Record<IconButtonVariant, string> = {
+  primary: 'border-transparent bg-violet text-white shadow-bouton enabled:hover:bg-violet-vif',
+  soft: 'border-lavande bg-white text-violet shadow-carte enabled:hover:border-violet',
+  refus: 'border-transparent bg-white text-refus shadow-carte enabled:hover:border-refus',
+};
+
 export function IconButton({
-  label,
   icon,
+  label,
+  variant = 'soft',
   filled = false,
-  variant,
+  pressed,
   className,
   type = 'button',
-  ...props
+  ...rest
 }: IconButtonProps) {
   return (
     <button
-      {...props}
       type={type}
       aria-label={label}
-      data-variant={variant ?? 'soft'}
-      className={cn(iconButtonVariants({ variant }), className)}
+      aria-pressed={pressed}
+      className={cx(BASE, VARIANTS[variant], className)}
+      {...rest}
     >
-      <Icon icon={icon} filled={filled} className="size-7" />
+      <Icon name={icon} size={24} filled={filled || pressed === true} />
     </button>
   );
 }

@@ -2,7 +2,9 @@
 
 ## État actuel
 
-Le dépôt est un monorepo npm avec `apps/web`, une PWA React/TypeScript/Vite. PostgreSQL 16 et Redis 7 sont seulement lancés en développement via Docker Compose. Il n’y a aujourd’hui ni service backend ni package métier partagé. Voir [`AUDIT_INITIAL.md`](AUDIT_INITIAL.md).
+Le dépôt est un monorepo npm avec `apps/web`, une PWA React/TypeScript/Vite, et `services/api`, un service NestJS versionné sous `/api/v1`. PostgreSQL 16 et Redis 7 sont orchestrés en développement via Docker Compose. Prisma 6 gère les migrations.
+
+Le backend comprend désormais le socle HTTP, la gestion des utilisateurs et rôles, l'OTP abstrait, le contrôle d'âge, les consentements et les sessions rotatives. Le fournisseur SMS réel n'est pas encore sélectionné. Les domaines paiement, matching, couple, messagerie, compétition, live et administration restent à implémenter. Voir [`SPRINT_17.md`](SPRINT_17.md), [`SPRINT_18.md`](SPRINT_18.md) et [`ACCESS_REQUIREMENTS.md`](ACCESS_REQUIREMENTS.md).
 
 ## Architecture cible par couches
 
@@ -27,10 +29,11 @@ Les clients Android/iOS futurs consommeront les mêmes règles métier et API. L
 - PostgreSQL conserve les états transactionnels et historiques nécessaires. Les opérations financières et compétitives utilisent transactions SQL, clés d’idempotence/événements uniques, contraintes et ledger append-only.
 - Redis sert au cache, rate limiting, présence et transport de tâches temps réel, jamais de registre financier canonique.
 - Les médias volumineux sont stockés dans un bucket privé S3-compatible avec URL signée, quotas, validation MIME/taille, politiques d’accès et cycle de suppression documenté.
-- CamPay, Maviance, SMS et IA sont derrière des interfaces/adaptateurs. Aucun succès de paiement n’est simulé en production ; un mock est limité aux tests et environnements explicitement identifiés.
+- CamPay, Maviance, SMS et IA sont derrière des interfaces/adaptateurs. Aucun succès de paiement n'est simulé en production ; un mock est limité aux tests et environnements explicitement identifiés.
 - L’IA peut proposer questions/défis, mais ne modifie ni scoring officiel, qualification, sanction ni décision de paiement.
 - Dates persistées en UTC ; calculs de période métier dans `Africa/Douala` ; montants en entiers FCFA.
 - Les événements critiques (webhook, changement de droits, ledger score, vote, remboursement, modération) sont idempotents et auditables.
+- Les refresh tokens sont opaques, stockés sous forme de HMAC et rotatifs ; les sessions sont vérifiées côté serveur sur chaque requête authentifiée. Les cookies de refresh sont HttpOnly et le renouvellement vérifie l'origine autorisée.
 
 ## Domaines et frontières de données
 
@@ -53,24 +56,22 @@ Les relations physiques ne deviennent pas automatiquement des suppressions en ca
 
 ## Séquence de réalisation recommandée
 
-1. Confirmer le DOCX V3 et figer les versions de règles, puis établir conventions de sécurité et de données.
-2. Terminer design system, navigation et landing depuis les assets validés ; créer navigation/routes accessibles.
-3. Introduire API NestJS, configuration d’environnements, health checks, migration SQL et CI backend.
-4. Réaliser identité, OTP fournisseur abstrait, sessions, contrôle âge, rôles, profils et consentements.
-5. Implémenter commandes, CamPay/Maviance, webhooks authentifiés, idempotence et ledger avant toute activation réelle.
-6. Implémenter moteur matching déterministe, propositions atomiques, acceptation mutuelle et cycle de couple.
-7. Ajouter espace couple, chat, médias, notifications, blocage et signalement.
-8. Ajouter défi versionné, ledger XP/PCH/PCS, classement, division, sélection live et recette de saison.
-9. Ajouter scrutins, cadeaux/ventilation, commissions et tableaux de bord après intégrité financière.
-10. Finaliser modération/finance/admin, tests de sécurité/charge, sauvegarde/restauration, monitoring et déploiement.
+1. Terminer les écrans PWA d'identité et les connecter au backend OTP/session.
+2. Construire les profils, préférences et questionnaires privés.
+3. Implémenter commandes, CamPay/Maviance, webhooks authentifiés, idempotence et ledger avant toute activation réelle.
+4. Implémenter moteur matching déterministe, propositions atomiques, acceptation mutuelle et cycle de couple.
+5. Ajouter espace couple, chat, médias, notifications, blocage et signalement.
+6. Ajouter défis versionnés, ledger XP/PCH/PCS, classement, divisions, sélection live et recette de saison.
+7. Ajouter scrutins, cadeaux/ventilation, commissions et tableaux de bord après intégrité financière.
+8. Finaliser modération/finance/admin, tests de sécurité/charge, sauvegarde/restauration, monitoring et déploiement.
 
 ## Décisions encore à prendre avant le lancement
 
-- Vérifier le DOCX de référence, les contrats et la documentation officielle des prestataires.
-- Définir le fournisseur SMS, politique d’expiration/limitation OTP, durée et révocation des sessions.
-- Choisir l’ORM ou l’approche SQL, la stratégie de migrations et le fournisseur de stockage objet.
-- Définir les régions d’hébergement, objectifs RPO/RTO, durées de conservation et procédure d’effacement.
+- Sélectionner un fournisseur SMS couvrant les opérateurs camerounais et obtenir ses identifiants sandbox.
+- Vérifier les contrats et la documentation officielle de CamPay et Maviance.
+- Choisir le fournisseur de stockage objet, l'hébergement, les régions et les objectifs RPO/RTO.
+- Définir la durée et révocation des sessions, et confirmer les paramètres OTP provisoires.
 - Valider les règles juridiques camerounaises, droit à l’image, concours, remboursements, taxes et commissions.
-- Obtenir les autorisations nécessaires pour paiements, diffusion, SMS, push et fournisseurs tiers.
+- Obtenir les autorisations nécessaires pour paiements, diffusion, SMS et push.
 
-Ces décisions ne bloquent pas le développement local des fondations, mais doivent rester des paramètres explicites et ne pas être inventées comme garanties opérationnelles.
+Ces décisions ne bloquent pas le développement local, mais doivent rester des paramètres explicites et ne pas être inventées comme garanties opérationnelles.

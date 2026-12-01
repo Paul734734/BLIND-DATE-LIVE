@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AuthProvider } from './auth/AuthContext';
 import { App } from './App';
 import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
@@ -10,23 +11,13 @@ if (!container) {
   throw new Error('Élément #root introuvable');
 }
 
-const root = createRoot(container);
-
-if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('gallery')) {
-  void import('./dev/UiGallery').then(({ UiGallery }) => {
-    root.render(
-      <StrictMode>
-        <UiGallery />
-      </StrictMode>,
-    );
-  });
-} else {
-  root.render(
-    <StrictMode>
+createRoot(container).render(
+  <StrictMode>
+    <AuthProvider>
       <App />
-    </StrictMode>,
-  );
-}
+    </AuthProvider>
+  </StrictMode>,
+);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener(

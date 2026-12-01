@@ -1,23 +1,89 @@
-import type { LucideProps } from 'lucide-react';
-import { cn } from '../../lib/cn';
-import type { LucideIcon } from './icons';
+import type { SVGProps } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  BarChart3,
+  Bell,
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Crown,
+  Flame,
+  Gift,
+  Heart,
+  Home,
+  MapPin,
+  MessageCircle,
+  MoreHorizontal,
+  Play,
+  RotateCw,
+  Search,
+  Send,
+  Settings,
+  Sparkles,
+  Star,
+  Trophy,
+  User,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 
-type IconProps = Omit<LucideProps, 'ref'> & {
-  icon: LucideIcon;
-  /** Variante pleine (cœur plein, avion en papier plein…). */
+const ICONS = {
+  accueil: Home,
+  coeur: Heart,
+  messages: MessageCircle,
+  defis: Trophy,
+  profil: User,
+  evenements: Calendar,
+  classement: BarChart3,
+  couple: Heart,
+  abonnement: Crown,
+  parametres: Settings,
+  recherche: Search,
+  cloche: Bell,
+  envoyer: Send,
+  cadeau: Gift,
+  fleche: ArrowRight,
+  retour: ArrowLeft,
+  bas: ChevronDown,
+  fermer: X,
+  coche: Check,
+  succes: CheckCircle2,
+  alerte: AlertCircle,
+  recharger: RotateCw,
+  lecture: Play,
+  flamme: Flame,
+  etoile: Star,
+  verifie: BadgeCheck,
+  lieu: MapPin,
+  plus: MoreHorizontal,
+  etincelle: Sparkles,
+} as const satisfies Record<string, LucideIcon>;
+
+export type IconName = keyof typeof ICONS;
+
+export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref' | 'name'> & {
+  name: IconName;
+  size?: number;
   filled?: boolean;
+  label?: string;
 };
 
-/** Icône décorative : masquée aux lecteurs d'écran, le libellé vient du composant parent. */
-export function Icon({ icon: Glyph, filled = false, className, ...props }: IconProps) {
+export function Icon({ name, size = 20, filled = false, label, ...rest }: IconProps) {
+  const Component = ICONS[name];
   return (
-    <Glyph
-      aria-hidden="true"
-      focusable="false"
+    <Component
+      size={size}
       strokeWidth={2}
       fill={filled ? 'currentColor' : 'none'}
-      className={cn('size-5 shrink-0', className)}
-      {...props}
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      role={label ? 'img' : undefined}
+      focusable="false"
+      {...rest}
     />
   );
 }

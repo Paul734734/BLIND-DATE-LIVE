@@ -9,35 +9,72 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  frontend:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-
       - run: npm ci
-
       - name: Format
         run: npm run format:check
-
       - name: ESLint
         run: npm run lint
-
       - name: TypeScript
         run: npm run typecheck
-
       - name: Tests
         run: npm test
-
       - name: Production build
         run: npm run build
-
       - name: Validate Docker Compose
         run: |
           cp .env.example .env
           docker compose config --quiet
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bdl
+          POSTGRES_PASSWORD: bdl_ci_password
+          POSTGRES_DB: bdl_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bdl -d bdl_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://bdl:bdl_ci_password@localhost:5432/bdl_ci?schema=public
+      PORT: 3000
+      JWT_ACCESS_SECRET: '01234567890123456789012345678901'
+      JWT_REFRESH_SECRET: '12345678901234567890123456789012'
+      OTP_HASH_SECRET: '23456789012345678901234567890123'
+      OTP_PROVIDER: development
+      OTP_DEV_CODE: '123456'
+      CORS_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install API dependencies
+        run: npm install --prefix services/api --no-audit --no-fund
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --prefix services/api
+      - name: Validate Prisma schema
+        run: npm run prisma:validate --prefix services/api
+      - name: Apply database migrations
+        run: npm run prisma:migrate:deploy --prefix services/api
+      - name: TypeScript
+        run: npm run typecheck --prefix services/api
+      - name: Unit and HTTP integration tests
+        run: npm test --prefix services/api
+      - name: Production build
+        run: npm run build --prefix services/api
