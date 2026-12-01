@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
 import { HomeHeroMobile } from './components/home/HomeHeroMobile';
@@ -26,6 +27,7 @@ export function App() {
   return (
     <ToastProvider>
       <OfflineBanner />
+      <InstallPrompt />
       {afficherGalerie && Gallery ? (
         <Suspense fallback={null}>
           <Gallery />

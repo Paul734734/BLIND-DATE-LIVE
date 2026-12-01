@@ -9,6 +9,10 @@ const TAILLE_COMPACTE = 'px-5 text-sm min-h-(--taille-tactile)';
 
 export const BUTTON_BASE = `${BUTTON_COMMUN} ${TAILLE_NORMALE}`;
 
+export function buttonBase(compact = false): string {
+  return compact ? `${BUTTON_COMMUN} ${TAILLE_COMPACTE}` : BUTTON_BASE;
+}
+
 /** Variantes d'un vrai <button> : les états de survol n'existent que si le bouton est actif. */
 export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
@@ -35,7 +39,7 @@ export function linkButtonClasses(
   compact = false,
 ): string {
   return cx(
-    compact ? `${BUTTON_COMMUN} ${TAILLE_COMPACTE}` : BUTTON_BASE,
+    buttonBase(compact),
     LINK_VARIANTS[variant],
     'cursor-pointer active:translate-y-0 active:scale-[0.98]',
     fullWidth && 'w-full',

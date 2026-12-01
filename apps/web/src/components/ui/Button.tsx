@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
-import { BUTTON_BASE, BUTTON_VARIANTS, type ButtonVariant } from '../../lib/buttonStyles';
+import { buttonBase, BUTTON_VARIANTS, type ButtonVariant } from '../../lib/buttonStyles';
 import { Spinner } from './Spinner';
 
 export type { ButtonVariant };
@@ -9,12 +9,13 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
   variant?: ButtonVariant;
   loading?: boolean;
   fullWidth?: boolean;
+  compact?: boolean;
   iconLeft?: ReactNode;
   iconRight?: ReactNode;
   children: ReactNode;
 };
 
-const BASE = `${BUTTON_BASE} enabled:cursor-pointer enabled:active:translate-y-0 enabled:active:scale-[0.98] disabled:cursor-not-allowed`;
+const ACTIONS = `enabled:cursor-pointer enabled:active:translate-y-0 enabled:active:scale-[0.98] disabled:cursor-not-allowed`;
 
 const LOADING = 'border-transparent bg-violet-vif text-white shadow-bouton';
 const DISABLED =
@@ -24,6 +25,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   fullWidth = false,
+  compact = false,
   iconLeft,
   iconRight,
   className,
@@ -38,7 +40,8 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        BASE,
+        buttonBase(compact),
+        ACTIONS,
         loading ? LOADING : BUTTON_VARIANTS[variant],
         !loading && DISABLED,
         fullWidth && 'w-full',
