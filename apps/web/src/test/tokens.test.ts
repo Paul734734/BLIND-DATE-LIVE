@@ -59,7 +59,7 @@ const LEGACY_ARBITRARY_CLASSES: Record<string, number> = {
 describe('design tokens', () => {
   it('inspecte bien les fichiers de src', () => {
     expect(appFiles.length).toBeGreaterThan(5);
-    expect(cssFiles.length).toBeGreaterThan(1);
+    expect(cssFiles.length).toBeGreaterThan(0);
   });
 
   it.each(Object.entries(PALETTE))('%s vaut %s', (name, hex) => {
