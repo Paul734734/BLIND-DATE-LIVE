@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { ApiError, apiRequest } from '../lib/api';
 import { useAuth } from '../auth/useAuth';
@@ -208,7 +208,7 @@ export function QuestionnairePage() {
   }, [accessToken]);
 
 
-  const loadMatches = async () => {
+  const loadMatches = useCallback(async () => {
     if (!accessToken) return;
     try {
       const [nextProposals, nextCouple] = await Promise.all([
@@ -221,11 +221,11 @@ export function QuestionnairePage() {
     } catch (cause) {
       setMatchError(cause instanceof ApiError ? cause.message : 'Impossible de charger vos propositions.');
     }
-  };
+  }, [accessToken]);
 
   useEffect(() => {
     void loadMatches();
-  }, [accessToken]);
+  }, [loadMatches]);
 
   const decideProposal = async (proposalId: string, decision: 'accept' | 'reject') => {
     if (!accessToken) return;
