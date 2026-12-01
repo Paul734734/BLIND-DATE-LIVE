@@ -10,16 +10,18 @@ import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
+import { MatchingModule } from './matching/matching.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120, skipIf: () => process.env.NODE_ENV === 'test' }]),
     PrismaModule,
     AuthModule,
     HealthModule,
     ProfilesModule,
     QuestionnaireModule,
+    MatchingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

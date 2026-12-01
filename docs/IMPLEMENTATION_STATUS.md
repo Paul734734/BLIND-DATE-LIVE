@@ -5,13 +5,14 @@ Dernière revue : 1er décembre 2026.
 ## Synthèse
 
 - Sprints 01 à 16 : socle frontend et design system intégrés dans `main`.
-- Sprint 17 : API NestJS/Prisma/PostgreSQL, migration initiale et CI backend intégrés.
-- Sprint 18 : OTP, contrôle 18+, consentements, sessions sécurisées, rotation/révocation et RBAC intégrés.
-- Sprint 19 : inscription/connexion PWA connectées à l'API, routes membres protégées et espace membre réel.
-- Sprint 20 : profil membre modifiable, préférences privées et API sécurisée.
-- Sprint 21 : questionnaire adaptatif versionné, réponses privées, administration API et écran Matching.
+- Sprint 17 : API NestJS/Prisma/PostgreSQL et CI backend intégrés.
+- Sprint 18 : OTP, contrôle 18+, consentements, sessions sécurisées et RBAC intégrés.
+- Sprint 19 : inscription/connexion PWA connectées à l'API.
+- Sprint 20 : profils membres et préférences privées.
+- Sprint 21 : questionnaire adaptatif versionné et réponses privées.
+- Sprint 22 : moteur de scoring déterministe, propositions réciproques et formation du couple en cours sur `sprint/22-matching-engine`.
 
-**BLIND DATE LIVE n'est pas prêt pour une ouverture publique.** Aucun fournisseur SMS ni paiement n'est connecté. Le questionnaire est un moteur prêt à recevoir la banque officielle de questions, mais aucun questionnaire métier officiel n'a encore été publié. Le scoring et les propositions de matching restent à construire.
+**BLIND DATE LIVE n'est pas prêt pour une ouverture publique.** Les fournisseurs SMS et paiement ne sont pas connectés. La banque officielle de questions et les pondérations de matching doivent être publiées par la Direction. Les modules couple, chat, défis, classements, lives, cadeaux, finale et administration visuelle restent à développer.
 
 ## Phase 0 — Audit et cadrage : partiel
 
@@ -21,90 +22,56 @@ Restant : comparer toute version DOCX de référence si elle est fournie ; final
 
 ## Phase 1 — Socle, PWA et identité : en cours
 
-### Présent
+Présent : monorepo, design system, landing, navigation, API, PostgreSQL, Redis, migrations, CI, OTP, sessions, contrôle 18+, RBAC, profils, préférences privées, questionnaire adaptatif et écrans PWA d'inscription, profil et matching.
 
-- Monorepo npm, PWA React/TypeScript/Vite, identité visuelle, tokens, composants, landing initiale et navigation responsive.
-- PostgreSQL, Redis, Docker Compose, API NestJS versionnée sous `/api/v1`, Prisma et migrations.
-- Configuration stricte, Helmet, CORS, ValidationPipe et rate limiting.
-- OTP E.164 avec hash HMAC, expiration, tentatives, cooldown, quota et adaptateur local de développement.
-- Ticket d'inscription à usage unique, contrôle 18+, consentements et états de compte.
-- Sessions persistées, JWT d'accès court, refresh token opaque rotatif dans cookie HttpOnly, détection de rejeu et révocation.
-- Guards JWT/RBAC initiaux, liste/révocation de sessions et contrôle d'origine du refresh.
-- Client API frontend, récupération de session et access token conservé en mémoire.
-- Écrans PWA inscription, connexion, OTP, onboarding et espace membre avec données réelles.
-- Édition du profil : prénom/pseudonyme, ville, bio, intérêts, valeurs, habitudes, communication et attentes relationnelles.
-- Préférences de matching stockées séparément du profil et accessibles uniquement au membre.
-- Questionnaire versionné : brouillons, publication, archivage, types de questions, conditions adaptatives, sauvegarde et verrouillage après validation.
-- API d'administration questionnaire réservée à Direction et Super Admin.
-- Journal d'audit sans contenu privé des réponses.
-
-### Preuves CI
-
-- Sprint 17 / PR #10 : migration PostgreSQL, tests, typecheck et build réussis.
-- Sprint 18 / PR #11 : tests backend, migration, typecheck et build réussis.
-- Sprint 19 / PR #13 : CI frontend/backend réussie ; 146 tests frontend et 19 tests backend HTTP/unitaires.
-- Sprint 20 / PR #14 : CI frontend/backend réussie ; migration profil/préférences et test HTTP.
-- Sprint 21 / PR #15 : CI frontend/backend réussie ; Prisma generate/validate, migrations, typecheck, tests HTTP et build.
-
-### Restant
-
-- Intégrer le fournisseur SMS réel et ses identifiants sandbox.
-- Finaliser les textes juridiques des CGU et de la politique de confidentialité.
-- Faire rédiger et publier la banque officielle de questions par la Direction.
-- Ajouter le stockage privé des photos et médias.
-- Compléter les sections publiques et tous les écrans membres selon les maquettes.
-- Construire l'interface visuelle du back-office ; l'administration questionnaire est actuellement disponible par API.
-- Ajouter les permissions fines, vérification d'identité renforcée, support et recours.
-- Tester le build d'image API, les parcours navigateur, l'installation PWA, l'offline réel et Lighthouse sur appareils modestes.
-- Vérifier visuellement les largeurs 320, 390, 768, 1024, 1280 et 1920 px.
+Restant : raccordement des autres écrans membres, interface admin/support, médias privés, parcours navigateur, installation/offline réel, responsive 320–1920 px, Lighthouse et tests sur appareils modestes.
 
 ## Phase 2 — Paiements : non commencé
 
-Les offres et règles sont documentées. Restent commandes, adaptateurs CamPay/Maviance, webhooks authentifiés, idempotence, registre append-only, remboursements, rapprochement et tests sandbox officiels.
+Restent les offres, commandes, adaptateurs CamPay/Maviance, webhooks authentifiés, idempotence, registre financier append-only, remboursements, rapprochement et tests sandbox officiels. Aucun paiement ne sera activé depuis le navigateur.
 
-## Phase 3 — Matching : fondation questionnaire livrée, moteur non commencé
+## Phase 3 — Matching : en cours, sprint 22
 
-Présent : préférences privées, questionnaire adaptatif versionné et réponses privées.
+Présent sur la branche de travail : scoring déterministe versionné, seuil cible de 90 %, pondérations configurables et auditables, exclusions explicites, propositions privées, acceptation/refus et formation du couple après double consentement. Les pondérations ne sont pas inventées : elles doivent être publiées par Direction.
 
-Restant : versionner les pondérations, implémenter le score déterministe 0–100 avec seuil cible 90 %, appliquer les critères d'exclusion, générer les propositions sans doublon, gérer acceptation/refus réciproques et former le couple de façon atomique. Aucun scoring ni proposition automatique n'est actif.
+Restant : CI et recette complète, vérification de concurrence et de confidentialité, interface d'administration visuelle du scoring, notifications et cycle de dissolution du couple.
 
-## Phase 4 — Espace couple : maquettes et démo seulement
+## Phase 4 — Espace couple
 
-Restent le profil couple, invitations/dissolution, chat temps réel, médias privés, blocage, signalement, notifications et contrôles d'accès.
+À développer : profil couple, durée/éligibilité, invitations et dissolution, chat privé, médias, blocage, signalement, notifications et archivage.
 
-## Phase 5 — Compétitions : non commencé
+## Phase 5 — Compétitions
 
-Restent les défis versionnés, auto-évaluation serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications.
+À développer : défis versionnés, barèmes, évaluations serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications.
 
-## Phase 6 — Lives, votes et cadeaux : non commencé
+## Phase 6 — Lives, votes et cadeaux
 
-Restent sélection des couples, votes anti-doublon et anti-fraude, clôture, cadeaux et ventilation financière.
+À développer : sélection des couples, votes anti-doublon/fraude, clôture, cadeaux et ventilation financière.
 
-## Phase 7 — Finale : non commencé
+## Phase 7 — Finale
 
-Restent outils jury, normalisation 60/40, gestion des dix finalistes, budgets, consentements, audit et répétition opérationnelle.
+À développer : dix couples, jury, normalisation 60/40, vote public, budgets, consentements et audit.
 
-## Phase 8 — Audit final et lancement : non commencé
+## Phase 8 — Audit et lancement
 
-Restent tests E2E complets, sécurité, charge, monitoring, sauvegardes/restauration, staging/production et recette complète.
+À développer : tests E2E, sécurité, charge, monitoring, sauvegardes/restauration, staging/production et recette complète.
 
-## Phase 9 — Applications natives : hors V1
+## Phase 9 — Applications natives
 
-La PWA est le client initial. Les applications Android/iOS seront engagées après financement et réutiliseront la même API et les mêmes règles métier.
+Hors V1 : Android/iOS après financement, sur la même API et les mêmes règles métier.
 
-## Accès externes à préparer
+## Accès externes
 
-Voir `docs/ACCESS_REQUIREMENTS.md`. Aucun secret ne doit être transmis dans une conversation ni commité. Le fournisseur SMS sera le premier choix externe ; CamPay/Maviance seront requis avant le sprint paiements.
+Les intégrations SMS, paiements, stockage média, push et hébergement seront raccordées dans le chantier final. Aucun secret ne doit être transmis dans une conversation ni commité. Les adaptateurs et contrats internes seront préparés avant réception des clés.
 
 ## Règles de livraison
 
-1. Une branche par sprint, créée depuis le dernier `main` validé.
-2. Un périmètre borné avec critères d'acceptation et tests avant développement.
-3. Exécuter les contrôles disponibles ; une CI verte ne remplace pas les tests manuels requis.
-4. Mettre à jour ce document et la roadmap avec les preuves réellement obtenues.
-5. Pousser le sprint sur sa branche, ouvrir une PR et attendre les contrôles avant intégration.
-6. Ne jamais déclarer un fournisseur, une fonction financière ou un parcours de production actif sans intégration et vérification réelles.
+1. Une branche par sprint depuis le dernier `main`.
+2. Aucun changement de règle métier sans version et test.
+3. CI et contrôles réels avant PR.
+4. Mise à jour de cet état avec preuves.
+5. Pas de revendication d'intégration externe sans vérification réelle.
 
-## Prochain chantier recommandé
+## Prochain chantier
 
-**Sprint 22 — Moteur de matching et propositions réciproques.** Implémenter un scoring déterministe versionné, le seuil de 90 %, les exclusions mutuelles, les propositions sans doublon, l'acceptation/refus et la formation atomique du couple. Les pondérations devront être configurées et auditables, sans confier les décisions officielles à une IA.
+Après validation du sprint 22 : sprint 23 — cycle de vie du couple et messagerie privée, en commençant par le modèle de couple, l'accès bilatéral, l'archivage, le blocage et le signalement avant le temps réel et les médias.

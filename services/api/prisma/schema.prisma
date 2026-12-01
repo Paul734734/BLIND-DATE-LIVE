@@ -31,6 +31,23 @@ enum QuestionnaireStatus {
   ARCHIVED
 }
 
+enum MatchingScoringStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MatchProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum CoupleStatus {
+  ACTIVE
+  DISSOLVED
+}
+
 model User {
   id                String        @id @default(uuid()) @db.Uuid
   phone             String        @unique @db.VarChar(20)
@@ -49,6 +66,11 @@ model User {
   profile            MemberProfile?
   matchingPreferences MatchingPreference?
   questionnaireSubmissions QuestionnaireSubmission[]
+  matchProposalsAsA MatchProposal[] @relation("MatchProposalUserA")
+  matchProposalsAsB MatchProposal[] @relation("MatchProposalUserB")
+  matchingReservation MatchingReservation?
+  couplesAsA Couple[] @relation("CoupleUserA")
+  couplesAsB Couple[] @relation("CoupleUserB")
 
   @@index([status, createdAt])
   @@index([city])
@@ -159,6 +181,7 @@ model QuestionnaireVersion {
   publishedAt DateTime?           @map("published_at") @db.Timestamptz(3)
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   submissions QuestionnaireSubmission[]
+  matchProposals MatchProposal[]
 
   @@index([status, publishedAt])
   @@map("questionnaire_versions")
@@ -178,4 +201,75 @@ model QuestionnaireSubmission {
   @@unique([userId, questionnaireVersionId])
   @@index([questionnaireVersionId, completedAt])
   @@map("questionnaire_submissions")
+}
+
+model MatchingScoringVersion {
+  id              String               @id @default(uuid()) @db.Uuid
+  version         Int                  @unique
+  categoryWeights Json                 @map("category_weights")
+  threshold       Int                  @default(90)
+  status          MatchingScoringStatus @default(DRAFT)
+  createdById     String               @map("created_by_id") @db.Uuid
+  publishedAt     DateTime?            @map("published_at") @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  proposals       MatchProposal[]
+
+  @@index([status, publishedAt])
+  @@map("matching_scoring_versions")
+}
+
+model MatchProposal {
+  id                    String             @id @default(uuid()) @db.Uuid
+  pairKey               String             @map("pair_key") @db.VarChar(80)
+  userAId               String             @map("user_a_id") @db.Uuid
+  userBId               String             @map("user_b_id") @db.Uuid
+  score                 Int
+  scoringVersionId      String             @map("scoring_version_id") @db.Uuid
+  questionnaireVersionId String            @map("questionnaire_version_id") @db.Uuid
+  status                MatchProposalStatus @default(PENDING)
+  acceptedAtA           DateTime?          @map("accepted_at_a") @db.Timestamptz(3)
+  acceptedAtB           DateTime?          @map("accepted_at_b") @db.Timestamptz(3)
+  rejectedById          String?            @map("rejected_by_id") @db.Uuid
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userA                 User               @relation("MatchProposalUserA", fields: [userAId], references: [id], onDelete: Restrict)
+  userB                 User               @relation("MatchProposalUserB", fields: [userBId], references: [id], onDelete: Restrict)
+  scoringVersion        MatchingScoringVersion @relation(fields: [scoringVersionId], references: [id], onDelete: Restrict)
+  questionnaireVersion  QuestionnaireVersion @relation(fields: [questionnaireVersionId], references: [id], onDelete: Restrict)
+  reservations          MatchingReservation[]
+  couple                Couple?
+
+  @@unique([pairKey, scoringVersionId])
+  @@index([userAId, status, createdAt])
+  @@index([userBId, status, createdAt])
+  @@map("match_proposals")
+}
+
+model MatchingReservation {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @unique @map("user_id") @db.Uuid
+  proposalId String       @map("proposal_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proposal   MatchProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId, userId])
+  @@map("matching_reservations")
+}
+
+model Couple {
+  id         String       @id @default(uuid()) @db.Uuid
+  proposalId String       @unique @map("proposal_id") @db.Uuid
+  userAId    String       @map("user_a_id") @db.Uuid
+  userBId    String       @map("user_b_id") @db.Uuid
+  status     CoupleStatus @default(ACTIVE)
+  formedAt   DateTime     @default(now()) @map("formed_at") @db.Timestamptz(3)
+  dissolvedAt DateTime?   @map("dissolved_at") @db.Timestamptz(3)
+  proposal   MatchProposal @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  userA      User         @relation("CoupleUserA", fields: [userAId], references: [id], onDelete: Restrict)
+  userB      User         @relation("CoupleUserB", fields: [userBId], references: [id], onDelete: Restrict)
+
+  @@index([userAId, status])
+  @@index([userBId, status])
+  @@map("couples")
 }

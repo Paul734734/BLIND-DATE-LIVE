@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { ApiError, apiRequest } from '../lib/api';
 import { useAuth } from '../auth/useAuth';
@@ -13,6 +13,20 @@ type Question = {
   min?: number;
   max?: number;
   visibleWhen?: { questionId: string; equals: string | number | boolean };
+};
+
+type MatchProposal = {
+  id: string;
+  compatibilityScore: number;
+  createdAt: string;
+  myDecision: 'ACCEPTED' | 'WAITING';
+};
+
+type ActiveCouple = {
+  id: string;
+  formedAt: string;
+  compatibilityScore: number;
+  partner: { id: string; firstName: string | null; city: string | null };
 };
 
 type Questionnaire = {
@@ -161,6 +175,10 @@ export function QuestionnairePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [proposals, setProposals] = useState<MatchProposal[]>([]);
+  const [couple, setCouple] = useState<ActiveCouple | null>(null);
+  const [matchError, setMatchError] = useState('');
+  const [decisionBusy, setDecisionBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -188,6 +206,55 @@ export function QuestionnairePage() {
       active = false;
     };
   }, [accessToken]);
+
+  const loadMatches = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const [nextProposals, nextCouple] = await Promise.all([
+        apiRequest<MatchProposal[]>('/matching/proposals', {}, accessToken),
+        apiRequest<ActiveCouple | null>('/couples/me', {}, accessToken),
+      ]);
+      setProposals(nextProposals);
+      setCouple(nextCouple);
+      setMatchError('');
+    } catch (cause) {
+      setMatchError(
+        cause instanceof ApiError ? cause.message : 'Impossible de charger vos propositions.',
+      );
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadMatches(), 0);
+    return () => window.clearTimeout(timer);
+  }, [loadMatches]);
+
+  const decideProposal = async (proposalId: string, decision: 'accept' | 'reject') => {
+    if (!accessToken) return;
+    setDecisionBusy(true);
+    setMatchError('');
+    try {
+      const result = await apiRequest<{ status: string; coupleFormed?: boolean }>(
+        `/matching/proposals/${proposalId}/${decision}`,
+        { method: 'POST' },
+        accessToken,
+      );
+      if (decision === 'reject') {
+        setSuccess('Proposition refusée. Aucune pénalité ne vous est appliquée.');
+      } else if (result.coupleFormed) {
+        setSuccess('Votre accord est réciproque. Votre couple est maintenant formé.');
+      } else {
+        setSuccess('Votre accord est enregistré. Nous attendons la réponse de l’autre personne.');
+      }
+      await loadMatches();
+    } catch (cause) {
+      setMatchError(
+        cause instanceof ApiError ? cause.message : 'Votre décision n’a pas pu être enregistrée.',
+      );
+    } finally {
+      setDecisionBusy(false);
+    }
+  };
 
   const questions = useMemo(
     () => (questionnaire ? visibles(questionnaire, answers) : []),
@@ -229,6 +296,7 @@ export function QuestionnairePage() {
           ? 'Vos réponses ont été validées. Elles restent privées.'
           : 'Votre progression a été enregistrée.',
       );
+      if (complete) await loadMatches();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'Enregistrement impossible. Réessayez.');
     } finally {
@@ -263,6 +331,86 @@ export function QuestionnairePage() {
           </p>
         ) : null}
       </div>
+
+      {matchError ? (
+        <p
+          role="alert"
+          className="mb-5 rounded-carte bg-erreur-doux px-4 py-3 text-sm font-semibold text-erreur"
+        >
+          {matchError}
+        </p>
+      ) : null}
+
+      {questionnaire?.completedAt ? (
+        <div className="mb-4 flex justify-end">
+          <Button variant="outline" compact onClick={() => void loadMatches()}>
+            Actualiser les propositions
+          </Button>
+        </div>
+      ) : null}
+
+      {couple ? (
+        <div className="mb-6 rounded-carte border border-violet/15 bg-gradient-to-r from-violet/10 to-magenta/10 p-5 shadow-carte sm:p-7">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet">
+            Votre couple est formé
+          </p>
+          <h2 className="mt-2 text-xl font-extrabold text-ink">
+            {couple.partner.firstName ?? 'Votre partenaire'}
+          </h2>
+          <p className="mt-1 text-sm text-ink-doux">
+            {couple.partner.city ?? 'Ville non renseignée'} · Compatibilité{' '}
+            {couple.compatibilityScore} %
+          </p>
+        </div>
+      ) : null}
+
+      {proposals.map((proposal) => (
+        <div
+          key={proposal.id}
+          className="mb-6 rounded-carte border border-violet/15 bg-white/90 p-5 shadow-carte sm:p-7"
+        >
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet">
+            Proposition de matching
+          </p>
+          <h2 className="mt-2 text-xl font-extrabold text-ink">
+            Compatibilité : {proposal.compatibilityScore} %
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-doux">
+            L’identité et les informations personnelles de l’autre membre seront révélées uniquement
+            après votre accord mutuel.
+          </p>
+          {proposal.myDecision === 'ACCEPTED' ? (
+            <p className="mt-4 rounded-bouton bg-violet/10 px-4 py-3 text-sm font-semibold text-violet">
+              Votre accord est enregistré. En attente de la réponse de l’autre personne.
+            </p>
+          ) : (
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <Button
+                onClick={() => void decideProposal(proposal.id, 'accept')}
+                loading={decisionBusy}
+                disabled={decisionBusy}
+              >
+                Accepter la proposition
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => void decideProposal(proposal.id, 'reject')}
+                loading={decisionBusy}
+                disabled={decisionBusy}
+              >
+                Refuser sans pénalité
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {!couple && proposals.length === 0 && questionnaire?.completedAt ? (
+        <p className="mb-6 rounded-carte border border-lavande bg-white/80 px-4 py-3 text-sm text-ink-doux">
+          Aucune proposition n’est disponible pour le moment. Votre questionnaire reste pris en
+          compte.
+        </p>
+      ) : null}
 
       {error ? (
         <p
