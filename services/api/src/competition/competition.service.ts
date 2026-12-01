@@ -164,6 +164,7 @@ export class CompetitionService {
         title: true,
         description: true,
         type: true,
+        isMain: true,
         opensAt: true,
         closesAt: true,
         rubric: true,
