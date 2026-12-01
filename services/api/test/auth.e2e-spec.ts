@@ -38,6 +38,10 @@ describe('Identity HTTP flow', () => {
   });
 
   beforeEach(async () => {
+    await prisma.couple.deleteMany();
+    await prisma.matchingReservation.deleteMany();
+    await prisma.matchProposal.deleteMany();
+    await prisma.matchingScoringVersion.deleteMany();
     await prisma.questionnaireSubmission.deleteMany();
     await prisma.questionnaireVersion.deleteMany();
     await prisma.session.deleteMany();
@@ -343,6 +347,251 @@ describe('Identity HTTP flow', () => {
       .expect(401);
 
     expect(version.version).toBe(1);
+  });
+
+  it('creates one reciprocal proposal at the 90 percent threshold and forms a couple after two acceptances', async () => {
+    const adminToken = await verifyNewPhone('+237699999996');
+    const adminRegistration = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken: adminToken,
+        firstName: 'Admin',
+        birthDate: '1990-01-01',
+        city: 'Yaoundé',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+    const adminId = adminRegistration.body.user.id as string;
+    const adminAccessToken = adminRegistration.body.accessToken as string;
+    await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
+
+    const memberOneToken = await verifyNewPhone('+237699999997');
+    const memberOne = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken: memberOneToken,
+        firstName: 'Mireille',
+        birthDate: '1997-04-10',
+        city: 'Yaoundé',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+
+    const memberTwoToken = await verifyNewPhone('+237699999998');
+    const memberTwo = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken: memberTwoToken,
+        firstName: 'Samuel',
+        birthDate: '1996-08-14',
+        city: 'Douala',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+
+    const memberOneId = memberOne.body.user.id as string;
+    const memberTwoId = memberTwo.body.user.id as string;
+    const memberOneAccess = memberOne.body.accessToken as string;
+    const memberTwoAccess = memberTwo.body.accessToken as string;
+
+    const questionnaire = await prisma.questionnaireVersion.create({
+      data: {
+        version: 1,
+        title: 'Questionnaire de compatibilité',
+        createdById: adminId,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        definition: {
+          sections: [
+            {
+              id: 'values',
+              title: 'Valeurs',
+              questions: [
+                {
+                  id: 'respect',
+                  category: 'VALUES',
+                  label: 'Quelle importance accordez-vous au respect ?',
+                  type: 'SINGLE_CHOICE',
+                  required: true,
+                  options: [
+                    { label: 'Essentielle', value: 'ESSENTIAL' },
+                    { label: 'Importante', value: 'IMPORTANT' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    await prisma.questionnaireSubmission.createMany({
+      data: [
+        {
+          userId: memberOneId,
+          questionnaireVersionId: questionnaire.id,
+          answers: { respect: 'ESSENTIAL' },
+          completedAt: new Date(),
+        },
+        {
+          userId: memberTwoId,
+          questionnaireVersionId: questionnaire.id,
+          answers: { respect: 'ESSENTIAL' },
+          completedAt: new Date(),
+        },
+      ],
+    });
+
+    await prisma.matchingScoringVersion.create({
+      data: {
+        version: 1,
+        categoryWeights: { VALUES: 100 },
+        threshold: 90,
+        status: 'PUBLISHED',
+        createdById: adminId,
+        publishedAt: new Date(),
+      },
+    });
+
+    const run = await request(server())
+      .post('/api/v1/admin/matching/run')
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .expect(201);
+    expect(run.body.proposalsCreated).toBe(1);
+    expect(run.body.threshold).toBe(90);
+
+    const proposalsOne = await request(server())
+      .get('/api/v1/matching/proposals')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(200);
+    const proposalsTwo = await request(server())
+      .get('/api/v1/matching/proposals')
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .expect(200);
+    expect(proposalsOne.body).toHaveLength(1);
+    expect(proposalsTwo.body).toHaveLength(1);
+    expect(proposalsOne.body[0].compatibilityScore).toBe(100);
+    expect(proposalsOne.body[0]).not.toHaveProperty('partner');
+    const proposalId = proposalsOne.body[0].id as string;
+
+    const firstDecision = await request(server())
+      .post(`/api/v1/matching/proposals/${proposalId}/accept`)
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(201);
+    expect(firstDecision.body.coupleFormed).toBe(false);
+
+    const secondDecision = await request(server())
+      .post(`/api/v1/matching/proposals/${proposalId}/accept`)
+      .set('Authorization', `Bearer ${memberTwoAccess}`)
+      .expect(201);
+    expect(secondDecision.body.coupleFormed).toBe(true);
+
+    const couple = await request(server())
+      .get('/api/v1/couples/me')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(200);
+    expect(couple.body.partner.firstName).toBe('Samuel');
+
+    const remainingProposals = await request(server())
+      .get('/api/v1/matching/proposals')
+      .set('Authorization', `Bearer ${memberOneAccess}`)
+      .expect(200);
+    expect(remainingProposals.body).toHaveLength(0);
+  });
+
+  it('does not propose members who explicitly excluded one another', async () => {
+    const adminRegistrationToken = await verifyNewPhone('+237699999989');
+    const admin = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken: adminRegistrationToken,
+        firstName: 'Admin',
+        birthDate: '1990-01-01',
+        city: 'Yaoundé',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+    const adminId = admin.body.user.id as string;
+    const adminAccessToken = admin.body.accessToken as string;
+    await prisma.user.update({ where: { id: adminId }, data: { role: 'DIRECTION' } });
+
+    const registrationTokens = await Promise.all([
+      verifyNewPhone('+237699999988'),
+      verifyNewPhone('+237699999987'),
+    ]);
+    const members = [];
+    for (const [index, registrationToken] of registrationTokens.entries()) {
+      const member = await request(server())
+        .post('/api/v1/auth/register')
+        .send({
+          registrationToken,
+          firstName: index === 0 ? 'Nadia' : 'Jean',
+          birthDate: '1997-01-01',
+          city: 'Yaoundé',
+          termsAccepted: true,
+          privacyAccepted: true,
+        })
+        .expect(201);
+      members.push(member.body);
+    }
+
+    const questionnaire = await prisma.questionnaireVersion.create({
+      data: {
+        version: 1,
+        title: 'Questionnaire de test',
+        createdById: adminId,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        definition: {
+          sections: [{
+            id: 'values',
+            title: 'Valeurs',
+            questions: [{
+              id: 'respect',
+              category: 'VALUES',
+              label: 'Respect',
+              type: 'BOOLEAN',
+              required: true,
+            }],
+          }],
+        },
+      },
+    });
+    await prisma.questionnaireSubmission.createMany({
+      data: members.map((member) => ({
+        userId: member.user.id,
+        questionnaireVersionId: questionnaire.id,
+        answers: { respect: true },
+        completedAt: new Date(),
+      })),
+    });
+    await prisma.matchingPreference.create({
+      data: {
+        userId: members[0].user.id,
+        criteria: { excludedUserIds: [members[1].user.id] },
+      },
+    });
+    await prisma.matchingScoringVersion.create({
+      data: {
+        version: 1,
+        categoryWeights: { VALUES: 100 },
+        threshold: 90,
+        status: 'PUBLISHED',
+        createdById: adminId,
+        publishedAt: new Date(),
+      },
+    });
+
+    const run = await request(server())
+      .post('/api/v1/admin/matching/run')
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .expect(201);
+    expect(run.body.proposalsCreated).toBe(0);
+    expect(run.body.eligiblePairs).toBe(0);
   });
 
 });
