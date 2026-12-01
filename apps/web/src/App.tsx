@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthFlowPage } from './screens/AuthFlowPage';
 import { MemberHome } from './screens/MemberHome';
 import { ProfileSettingsPage } from './screens/ProfileSettingsPage';
+import { QuestionnairePage } from './screens/QuestionnairePage';
 import { useAuth } from './auth/useAuth';
 import { InstallPrompt } from './components/install/InstallPrompt';
 import { Header } from './components/layout/Header';
@@ -106,6 +107,8 @@ export function App() {
                   window.location.hash = '#accueil';
                 }}
               />
+            ) : cle === 'matching' ? (
+              <QuestionnairePage />
             ) : cle === 'profil' ? (
               <ProfileSettingsPage />
             ) : (

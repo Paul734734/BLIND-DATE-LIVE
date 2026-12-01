@@ -25,6 +25,12 @@ enum AccountStatus {
   CLOSED
 }
 
+enum QuestionnaireStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 model User {
   id                String        @id @default(uuid()) @db.Uuid
   phone             String        @unique @db.VarChar(20)
@@ -42,6 +48,7 @@ model User {
   sessions          Session[]
   profile            MemberProfile?
   matchingPreferences MatchingPreference?
+  questionnaireSubmissions QuestionnaireSubmission[]
 
   @@index([status, createdAt])
   @@index([city])
@@ -139,4 +146,36 @@ model MatchingPreference {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("matching_preferences")
+}
+
+model QuestionnaireVersion {
+  id          String              @id @default(uuid()) @db.Uuid
+  version     Int                 @unique
+  title       String              @db.VarChar(160)
+  description String?             @db.VarChar(500)
+  definition  Json
+  status      QuestionnaireStatus @default(DRAFT)
+  createdById String              @map("created_by_id") @db.Uuid
+  publishedAt DateTime?           @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  submissions QuestionnaireSubmission[]
+
+  @@index([status, publishedAt])
+  @@map("questionnaire_versions")
+}
+
+model QuestionnaireSubmission {
+  id                    String              @id @default(uuid()) @db.Uuid
+  userId                String              @map("user_id") @db.Uuid
+  questionnaireVersionId String             @map("questionnaire_version_id") @db.Uuid
+  answers               Json
+  completedAt           DateTime?           @map("completed_at") @db.Timestamptz(3)
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionnaireVersion  QuestionnaireVersion @relation(fields: [questionnaireVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, questionnaireVersionId])
+  @@index([questionnaireVersionId, completedAt])
+  @@map("questionnaire_submissions")
 }
