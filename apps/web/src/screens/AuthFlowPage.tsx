@@ -3,7 +3,7 @@ import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Icon } from '../components/ui/Icon';
 import { Logo } from '../components/Logo';
-import { useAuth, type AuthUser } from '../auth/AuthContext';
+import { useAuth, type AuthUser } from '../auth/useAuth';
 import { apiRequest, ApiError } from '../lib/api';
 
 type HashStep = 'inscription' | 'connexion' | 'verification' | 'onboarding';
