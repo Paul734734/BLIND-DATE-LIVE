@@ -1,5 +1,5 @@
 import { ChallengeType } from '@prisma/client';
-import { IsDateString, IsEnum, IsObject, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import { IsBoolean, IsDateString, IsEnum, IsObject, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 
 export class CreateChallengeDto {
   @IsUUID()
@@ -18,6 +18,7 @@ export class CreateChallengeDto {
   type!: ChallengeType;
 
   @IsOptional()
+  @IsBoolean()
   isMain?: boolean;
 
   @IsDateString()
