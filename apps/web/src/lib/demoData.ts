@@ -1,0 +1,20 @@
+import type { Personne } from '../components/ui/AvatarStack';
+
+/**
+ * Mode démo : affiche les valeurs de la maquette pour les comparer pixel à pixel.
+ * Actif uniquement en développement avec VITE_DEMO_DATA=true ; jamais dans une version publiée
+ * (le cahier ne garantit aucun de ces chiffres, voir étape 0, Q4).
+ */
+export const MODE_DEMO: boolean = import.meta.env.DEV && import.meta.env.VITE_DEMO_DATA === 'true';
+
+export type Communaute = { total: string; avatars: Personne[] };
+
+export const DEMO_COMMUNAUTE: Communaute = {
+  total: '+250K',
+  avatars: [
+    { nom: 'Awa Mbarga' },
+    { nom: 'Kevin Ndong' },
+    { nom: 'Linda Fotso' },
+    { nom: 'Yann Tchoua' },
+  ],
+};

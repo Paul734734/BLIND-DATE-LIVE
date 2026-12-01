@@ -1,7 +1,5 @@
 import { cx } from '../../lib/cx';
-
-const COEUR =
-  'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
+import { COEUR_PATH } from './heartPath';
 
 type GlowHeartsProps = {
   className?: string;
@@ -38,10 +36,10 @@ export function GlowHearts({ className }: GlowHeartsProps) {
           opacity="0.8"
         />
         <g transform="translate(6 -8) rotate(-10 60 60) scale(6.4)" strokeWidth="0.6">
-          <path d={COEUR} className="stroke-white" />
+          <path d={COEUR_PATH} className="stroke-white" />
         </g>
         <g transform="translate(68 -8) rotate(10 60 60) scale(6.4)" strokeWidth="0.6">
-          <path d={COEUR} className="stroke-halo" />
+          <path d={COEUR_PATH} className="stroke-halo" />
         </g>
       </g>
     </svg>

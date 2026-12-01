@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Header } from './components/layout/Header';
 import { HomeHero } from './components/home/HomeHero';
+import { DEMO_COMMUNAUTE, MODE_DEMO } from './lib/demoData';
 import { OfflineBanner } from './components/ui/OfflineBanner';
 import { ToastProvider } from './components/ui/ToastProvider';
 
@@ -21,7 +22,7 @@ export function App() {
       ) : (
         <main className="min-h-screen overflow-hidden">
           <Header />
-          <HomeHero />
+          <HomeHero communaute={MODE_DEMO ? DEMO_COMMUNAUTE : null} />
         </main>
       )}
     </ToastProvider>

@@ -1,8 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
+import { BUTTON_BASE, BUTTON_VARIANTS, type ButtonVariant } from '../../lib/buttonStyles';
 import { Spinner } from './Spinner';
 
-export type ButtonVariant = 'primary' | 'outline' | 'success';
+export type { ButtonVariant };
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   variant?: ButtonVariant;
@@ -13,16 +14,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
   children: ReactNode;
 };
 
-const BASE =
-  'inline-flex select-none items-center justify-center gap-2.5 rounded-bouton border-2 px-7 text-base font-bold leading-none whitespace-nowrap min-h-(--taille-bouton-mobile) sm:min-h-(--taille-bouton) transition-[transform,box-shadow,background-color] duration-(--duree-base) ease-(--ease-standard) enabled:cursor-pointer enabled:active:translate-y-0 enabled:active:scale-[0.98] disabled:cursor-not-allowed';
-
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'border-transparent bg-violet text-white shadow-bouton enabled:hover:-translate-y-0.5 enabled:hover:bg-violet-vif enabled:hover:shadow-doux',
-  outline:
-    'border-violet bg-white/60 text-violet enabled:hover:-translate-y-0.5 enabled:hover:bg-white enabled:hover:shadow-carte',
-  success: 'border-succes-bord bg-succes-doux text-ink',
-};
+const BASE = `${BUTTON_BASE} enabled:cursor-pointer enabled:active:translate-y-0 enabled:active:scale-[0.98] disabled:cursor-not-allowed`;
 
 const LOADING = 'border-transparent bg-violet-vif text-white shadow-bouton';
 const DISABLED =
@@ -47,7 +39,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cx(
         BASE,
-        loading ? LOADING : VARIANTS[variant],
+        loading ? LOADING : BUTTON_VARIANTS[variant],
         !loading && DISABLED,
         fullWidth && 'w-full',
         className,

@@ -11,8 +11,13 @@ describe('Page d’accueil BLIND DATE LIVE', () => {
 
   it('affiche le titre et les boutons de la section principale', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: /votre histoire/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /rejoindre l'aventure/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /découvrir le concept/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /trouvez l’amour, vivez l’aventure/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /commencer/i })).toHaveAttribute(
+      'href',
+      '#inscription',
+    );
+    expect(screen.getByRole('link', { name: /découvrir/i })).toBeInTheDocument();
   });
 });
