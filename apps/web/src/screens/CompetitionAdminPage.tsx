@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { apiRequest } from '../lib/api';
 
@@ -162,7 +162,7 @@ export function CompetitionAdminPage() {
     }
   };
 
-  const createSeason = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createSeason = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     await runAction(async () => {
       const created = await apiRequest<Season>(
