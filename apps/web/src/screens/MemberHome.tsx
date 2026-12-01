@@ -16,7 +16,8 @@ export function MemberHome({ user, onLogout }: MemberHomeProps) {
           Bienvenue{user.firstName ? `, ${user.firstName}` : ''} !
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
-          Votre compte est activé. Nous préparons progressivement les espaces de rencontre, de couple et de compétition.
+          Votre compte est activé. Nous préparons progressivement les espaces de rencontre, de
+          couple et de compétition.
         </p>
       </div>
 
@@ -36,7 +37,8 @@ export function MemberHome({ user, onLogout }: MemberHomeProps) {
           </span>
           <h2 className="mt-4 text-lg font-extrabold text-ink">Prochaine étape</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-doux">
-            Le profil détaillé, les préférences et le questionnaire de compatibilité seront activés dans les prochains modules.
+            Le profil détaillé, les préférences et le questionnaire de compatibilité seront activés
+            dans les prochains modules.
           </p>
         </article>
       </div>
