@@ -39,6 +39,11 @@ describe('Identity HTTP flow', () => {
   });
 
   beforeEach(async () => {
+    await prisma.message.deleteMany();
+    await prisma.conversation.deleteMany();
+    await prisma.notification.deleteMany();
+    await prisma.userReport.deleteMany();
+    await prisma.userBlock.deleteMany();
     await prisma.couple.deleteMany();
     await prisma.matchingReservation.deleteMany();
     await prisma.matchProposal.deleteMany();
