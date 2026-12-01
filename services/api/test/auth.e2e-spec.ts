@@ -38,6 +38,8 @@ describe('Identity HTTP flow', () => {
   });
 
   beforeEach(async () => {
+    await prisma.questionnaireSubmission.deleteMany();
+    await prisma.questionnaireVersion.deleteMany();
     await prisma.session.deleteMany();
     await prisma.auditLog.deleteMany();
     await prisma.registrationTicket.deleteMany();
@@ -219,6 +221,128 @@ describe('Identity HTTP flow', () => {
     await request(server())
       .get('/api/v1/profiles/me')
       .expect(401);
+  });
+
+  it('serves a private adaptive questionnaire and validates completed answers', async () => {
+    const phone = '+237699999995';
+    const registrationToken = await verifyNewPhone(phone);
+    const registration = await request(server())
+      .post('/api/v1/auth/register')
+      .send({
+        registrationToken,
+        firstName: 'Mireille',
+        birthDate: '1997-04-10',
+        city: 'Yaoundé',
+        termsAccepted: true,
+        privacyAccepted: true,
+      })
+      .expect(201);
+    const accessToken = registration.body.accessToken as string;
+    const userId = registration.body.user.id as string;
+
+    const version = await prisma.questionnaireVersion.create({
+      data: {
+        version: 1,
+        title: 'Questionnaire de compatibilité',
+        description: 'Version de test',
+        createdById: userId,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        definition: {
+          sections: [
+            {
+              id: 'interests',
+              title: 'Centres d’intérêt',
+              questions: [
+                {
+                  id: 'likes_music',
+                  category: 'INTERESTS',
+                  label: 'Aimez-vous la musique ?',
+                  type: 'BOOLEAN',
+                  required: true,
+                },
+                {
+                  id: 'favorite_music',
+                  category: 'INTERESTS',
+                  label: 'Quel genre musical appréciez-vous ?',
+                  type: 'TEXT',
+                  required: true,
+                  visibleWhen: { questionId: 'likes_music', equals: true },
+                },
+                {
+                  id: 'relationship_goal',
+                  category: 'RELATIONSHIP_EXPECTATIONS',
+                  label: 'Quelle relation recherchez-vous ?',
+                  type: 'SINGLE_CHOICE',
+                  required: true,
+                  options: [
+                    { label: 'Sérieuse', value: 'SERIOUS' },
+                    { label: 'À découvrir', value: 'DISCOVERY' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    await request(server())
+      .put('/api/v1/matching/questionnaire/current/answers')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ complete: false, answers: { likes_music: false, relationship_goal: 'SERIOUS' } })
+      .expect(200);
+
+    const hiddenQuestionnaire = await request(server())
+      .get('/api/v1/matching/questionnaire/current')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    expect(hiddenQuestionnaire.body.sections[0].questions.map((question: { id: string }) => question.id))
+      .not.toContain('favorite_music');
+
+    const current = await request(server())
+      .get('/api/v1/matching/questionnaire/current')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    expect(current.body.version).toBe(1);
+    expect(current.body.sections[0].questions).toHaveLength(2);
+
+    await request(server())
+      .put('/api/v1/matching/questionnaire/current/answers')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ complete: true, answers: { likes_music: true, favorite_music: 'Afrobeat' } })
+      .expect(400);
+
+    const completed = await request(server())
+      .put('/api/v1/matching/questionnaire/current/answers')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        complete: true,
+        answers: {
+          likes_music: true,
+          favorite_music: 'Afrobeat',
+          relationship_goal: 'SERIOUS',
+        },
+      })
+      .expect(200);
+    expect(completed.body.complete).toBe(true);
+
+    await request(server())
+      .put('/api/v1/matching/questionnaire/current/answers')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ complete: true, answers: { likes_music: true, favorite_music: 'Afrobeat', relationship_goal: 'SERIOUS' } })
+      .expect(409);
+
+    await request(server())
+      .get('/api/v1/admin/questionnaires')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
+
+    await request(server())
+      .get('/api/v1/matching/questionnaire/current')
+      .expect(401);
+
+    expect(version.version).toBe(1);
   });
 
 });

@@ -9,6 +9,7 @@ import { validateEnvironment } from './config/environment';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
+import { QuestionnaireModule } from './questionnaire/questionnaire.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ProfilesModule } from './profiles/profiles.module';
     AuthModule,
     HealthModule,
     ProfilesModule,
+    QuestionnaireModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
