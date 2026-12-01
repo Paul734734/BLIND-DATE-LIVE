@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   AccountStatus,
+  Prisma,
   ChallengeParticipationStatus,
   ChallengeStatus,
   ChallengeType,
@@ -87,7 +88,7 @@ export class CompetitionService {
 
   async createChallenge(input: CreateChallengeDto, actorId: string) {
     const season = await this.getSeason(input.seasonId);
-    if (![CompetitionSeasonStatus.DRAFT, CompetitionSeasonStatus.PUBLISHED].includes(season.status)) {
+    if (season.status !== CompetitionSeasonStatus.DRAFT && season.status !== CompetitionSeasonStatus.PUBLISHED) {
       throw new ConflictException('La saison ne permet plus de créer des défis.');
     }
     const opensAt = new Date(input.opensAt);
@@ -111,7 +112,7 @@ export class CompetitionService {
         isMain: input.isMain ?? false,
         opensAt,
         closesAt,
-        rubric: input.rubric,
+        rubric: input.rubric as Prisma.InputJsonObject,
         createdById: actorId,
       },
     });
@@ -662,7 +663,7 @@ export class CompetitionService {
         throw new BadRequestException('Le barème individuel exige successThreshold et victoryThreshold entre 0 et 100.');
       }
     }
-    if ([ChallengeType.DUO, ChallengeType.AI_SURPRISE].includes(type)) {
+    if (type === ChallengeType.DUO || type === ChallengeType.AI_SURPRISE) {
       const criteria = rubric.criteria;
       if (!Array.isArray(criteria) || criteria.length === 0) {
         throw new BadRequestException('Le barème doit contenir une grille de critères publiée avant le défi.');
