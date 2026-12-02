@@ -68,3 +68,10 @@ Aucun écart n'est classé critique : aucune faille de sécurité ni perte de do
 - Backend non rejoué en local : le proxy bloque le téléchargement des moteurs Prisma (`binaries.prisma.sh`, 403). `prisma generate`, migrations, typecheck, tests et build backend n'ont donc pas pu s'exécuter ici ; la preuve retenue est la CI GitHub ci-dessus.
 - Clone superficiel (un seul commit) : l'historique Git n'a pas été audité.
 - Parcours navigateur, installation PWA, Lighthouse et largeurs 320 à 1920 px non vérifiés.
+
+## Écarts corrigés
+
+| N°  | Correction                                                                                                                                                                                                                                                                                                            | Branche                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| E22 | Borne haute d'âge : inscription refusée dès le 31e anniversaire (âge révolu calculé en UTC depuis `birthDate`), ticket consommé, audit `REGISTRATION_BLOCKED_OVERAGE`. Tests : `age.util.spec.ts`, `auth.service.age-suspension.spec.ts`.                                                                             | `feat/sprint-05-age-max-suspension` |
+| E25 | Suspension : `AuthService.suspendAccount` change le statut, révoque toutes les sessions et refresh tokens et journalise `USER_SUSPENDED` en une transaction ; `refresh` d'un compte non actif révoque toutes les sessions. Reste ouvert : changement de numéro, compromission, route admin appelant `suspendAccount`. | `feat/sprint-05-age-max-suspension` |

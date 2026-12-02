@@ -2,15 +2,16 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AccountStatus, User, UserRole } from '@prisma/client';
+import { AccountStatus, Prisma, User, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { OtpService } from './otp/otp.service';
 import { createId, createToken, hashToken } from './utils/crypto.util';
-import { isAdult } from './utils/age.util';
+import { AgeEligibility, checkAgeEligibility, MAX_AGE, MIN_AGE } from './utils/age.util';
 
 type SessionContext = {
   userAgent?: string;
@@ -30,6 +31,8 @@ type AuthResult = {
   };
   sessionId: string;
 };
+
+type SessionClient = Pick<Prisma.TransactionClient, 'session'>;
 
 @Injectable()
 export class AuthService {
@@ -80,23 +83,14 @@ export class AuthService {
       throw new UnauthorizedException('La vérification du numéro a expiré. Recommencez.');
     }
 
-    if (!isAdult(input.birthDate, now)) {
-      await this.prisma.$transaction(async (tx) => {
-        await tx.registrationTicket.updateMany({
-          where: { id: ticket.id, consumedAt: null },
-          data: { consumedAt: now },
-        });
-        await tx.auditLog.create({
-          data: {
-            action: 'REGISTRATION_BLOCKED_UNDERAGE',
-            resource: 'registration',
-            resourceId: hashToken(ticket.phone, otpSecret),
-            ipAddress: context.ipAddress,
-            metadata: { reason: 'UNDER_18_OR_INVALID_BIRTH_DATE' },
-          },
-        });
-      });
-      throw new ForbiddenException('Blind Date Live est réservé aux personnes âgées de 18 ans ou plus.');
+    const eligibility = checkAgeEligibility(input.birthDate, now);
+    if (eligibility !== 'ELIGIBLE') {
+      await this.blockRegistration(ticket, eligibility, otpSecret, now, context);
+      throw new ForbiddenException(
+        eligibility === 'OVERAGE'
+          ? `Blind Date Live est réservé aux personnes âgées de ${MIN_AGE} à ${MAX_AGE} ans.`
+          : `Blind Date Live est réservé aux personnes âgées de ${MIN_AGE} ans ou plus.`,
+      );
     }
 
     if (!input.termsAccepted || !input.privacyAccepted) {
@@ -176,7 +170,12 @@ export class AuthService {
       throw new UnauthorizedException('Réutilisation d’un ancien jeton détectée. Toutes les sessions de cette famille ont été révoquées.');
     }
 
-    if (current.expiresAt <= now || current.user.status !== 'ACTIVE') {
+    if (current.user.status !== 'ACTIVE') {
+      await this.revokeAllSessions(current.userId);
+      throw new UnauthorizedException('Session expirée ou compte indisponible.');
+    }
+
+    if (current.expiresAt <= now) {
       await this.prisma.session.updateMany({
         where: { familyId: current.familyId, revokedAt: null },
         data: { revokedAt: now },
@@ -227,6 +226,62 @@ export class AuthService {
     });
   }
 
+  /**
+   * Révoque toutes les sessions actives d'un utilisateur, donc tous ses refresh tokens
+   * (le hash du refresh token est porté par la session). Passer `tx` pour l'exécuter dans
+   * la même transaction qu'un changement de statut. Retourne le nombre de sessions révoquées.
+   */
+  async revokeAllSessions(userId: string, client: SessionClient = this.prisma): Promise<number> {
+    const result = await client.session.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return result.count;
+  }
+
+  /**
+   * Suspend un compte : statut, révocation de toutes les sessions et audit, dans une seule
+   * transaction. Idempotent : sur un compte déjà suspendu, révoque les sessions restantes
+   * sans second audit. Le guard JWT refuse ensuite les access tokens (session révoquée).
+   */
+  async suspendAccount(
+    input: { userId: string; actorId: string; reason?: string },
+    context: SessionContext = {},
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const target = await tx.user.findUnique({
+        where: { id: input.userId },
+        select: { id: true, status: true },
+      });
+      if (!target) {
+        throw new NotFoundException('Compte introuvable.');
+      }
+
+      if (target.status === 'SUSPENDED') {
+        const revokedSessions = await this.revokeAllSessions(target.id, tx);
+        return { userId: target.id, status: 'SUSPENDED' as const, changed: false, revokedSessions };
+      }
+
+      await tx.user.update({ where: { id: target.id }, data: { status: 'SUSPENDED' } });
+      const revokedSessions = await this.revokeAllSessions(target.id, tx);
+      await tx.auditLog.create({
+        data: {
+          actorId: input.actorId,
+          action: 'USER_SUSPENDED',
+          resource: 'user',
+          resourceId: target.id,
+          ipAddress: context.ipAddress,
+          metadata: {
+            previousStatus: target.status,
+            revokedSessions,
+            reason: input.reason ?? null,
+          },
+        },
+      });
+      return { userId: target.id, status: 'SUSPENDED' as const, changed: true, revokedSessions };
+    });
+  }
+
   async getMe(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -267,6 +322,31 @@ export class AuthService {
     if (result.count !== 1) {
       throw new ForbiddenException('Cette session ne vous appartient pas ou est déjà révoquée.');
     }
+  }
+
+  private async blockRegistration(
+    ticket: { id: string; phone: string },
+    eligibility: Exclude<AgeEligibility, 'ELIGIBLE'>,
+    otpSecret: string,
+    now: Date,
+    context: SessionContext,
+  ): Promise<void> {
+    const overage = eligibility === 'OVERAGE';
+    await this.prisma.$transaction(async (tx) => {
+      await tx.registrationTicket.updateMany({
+        where: { id: ticket.id, consumedAt: null },
+        data: { consumedAt: now },
+      });
+      await tx.auditLog.create({
+        data: {
+          action: overage ? 'REGISTRATION_BLOCKED_OVERAGE' : 'REGISTRATION_BLOCKED_UNDERAGE',
+          resource: 'registration',
+          resourceId: hashToken(ticket.phone, otpSecret),
+          ipAddress: context.ipAddress,
+          metadata: { reason: overage ? `OVER_${MAX_AGE}` : 'UNDER_18_OR_INVALID_BIRTH_DATE' },
+        },
+      });
+    });
   }
 
   private async createSession(
