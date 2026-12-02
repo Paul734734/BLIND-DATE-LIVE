@@ -80,6 +80,46 @@ enum NotificationType {
   SYSTEM
 }
 
+enum CompetitionSeasonStatus {
+  DRAFT
+  PUBLISHED
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum ChallengeType {
+  INDIVIDUAL
+  DUO
+  AI_SURPRISE
+}
+
+enum ChallengeStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum ChallengeParticipationStatus {
+  REGISTERED
+  SUBMITTED
+  VALIDATED
+  REJECTED
+  VOIDED
+}
+
+enum CompetitionPointType {
+  XP
+  PCH
+}
+
+enum CompetitionDivision {
+  BRONZE
+  SILVER
+  GOLD
+}
+
 model User {
   id                String        @id @default(uuid()) @db.Uuid
   phone             String        @unique @db.VarChar(20)
@@ -110,6 +150,8 @@ model User {
   reportsReceived UserReport[] @relation("ReportedUser")
   reportsReviewed UserReport[] @relation("ReportReviewer")
   notifications Notification[]
+  competitionPointEntries CompetitionPointEntry[]
+  challengeSubmissions ChallengeSubmission[]
 
   @@index([status, createdAt])
   @@index([city])
@@ -308,6 +350,10 @@ model Couple {
   userA      User         @relation("CoupleUserA", fields: [userAId], references: [id], onDelete: Restrict)
   userB      User         @relation("CoupleUserB", fields: [userBId], references: [id], onDelete: Restrict)
   conversation Conversation?
+  division CompetitionDivision @default(BRONZE)
+  divisionUpdatedAt DateTime? @map("division_updated_at") @db.Timestamptz(3)
+  competitionParticipations ChallengeParticipation[]
+  competitionPointEntries CompetitionPointEntry[]
 
   @@index([userAId, status])
   @@index([userBId, status])
@@ -390,4 +436,128 @@ model Notification {
 
   @@index([userId, readAt, createdAt])
   @@map("notifications")
+}
+
+
+model CompetitionSeason {
+  id           String                  @id @default(uuid()) @db.Uuid
+  number       Int                     @unique
+  name         String                  @db.VarChar(160)
+  rulesVersion String                  @map("rules_version") @db.VarChar(40)
+  status       CompetitionSeasonStatus @default(DRAFT)
+  startsAt     DateTime                @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime                @map("ends_at") @db.Timestamptz(3)
+  publishedAt  DateTime?               @map("published_at") @db.Timestamptz(3)
+  createdById  String                  @map("created_by_id") @db.Uuid
+  createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  challenges   CompetitionChallenge[]
+  pointEntries CompetitionPointEntry[]
+  divisionCycles CompetitionDivisionCycle[]
+
+  @@index([status, startsAt, endsAt])
+  @@map("competition_seasons")
+}
+
+model CompetitionChallenge {
+  id            String           @id @default(uuid()) @db.Uuid
+  seasonId      String           @map("season_id") @db.Uuid
+  version       Int
+  title         String           @db.VarChar(160)
+  description   String?          @db.VarChar(2000)
+  type          ChallengeType
+  isMain        Boolean          @default(false) @map("is_main")
+  status        ChallengeStatus  @default(DRAFT)
+  opensAt       DateTime         @map("opens_at") @db.Timestamptz(3)
+  closesAt      DateTime         @map("closes_at") @db.Timestamptz(3)
+  rubric        Json
+  publishedAt   DateTime?        @map("published_at") @db.Timestamptz(3)
+  createdById   String           @map("created_by_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  season        CompetitionSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  participations ChallengeParticipation[]
+  pointEntries  CompetitionPointEntry[]
+
+  @@unique([seasonId, version])
+  @@index([seasonId, status, opensAt, closesAt])
+  @@map("competition_challenges")
+}
+
+model ChallengeParticipation {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  challengeId        String                       @map("challenge_id") @db.Uuid
+  coupleId           String                       @map("couple_id") @db.Uuid
+  status             ChallengeParticipationStatus @default(REGISTERED)
+  scoreA             Int?                         @map("score_a")
+  scoreB             Int?                         @map("score_b")
+  coupleScore        Float?                       @map("couple_score")
+  participationValid Boolean                      @default(false) @map("participation_valid")
+  objectiveAchieved  Boolean                      @default(false) @map("objective_achieved")
+  victory            Boolean                      @default(false)
+  submittedAt        DateTime?                    @map("submitted_at") @db.Timestamptz(3)
+  evaluatedAt        DateTime?                    @map("evaluated_at") @db.Timestamptz(3)
+  evaluatedById      String?                      @map("evaluated_by_id") @db.Uuid
+  createdAt          DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  challenge          CompetitionChallenge         @relation(fields: [challengeId], references: [id], onDelete: Restrict)
+  couple             Couple                       @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  pointEntries       CompetitionPointEntry[]
+  submissions        ChallengeSubmission[]
+
+  @@unique([challengeId, coupleId])
+  @@index([coupleId, status, evaluatedAt])
+  @@map("challenge_participations")
+}
+
+model CompetitionPointEntry {
+  id              String                @id @default(uuid()) @db.Uuid
+  seasonId        String                @map("season_id") @db.Uuid
+  coupleId        String                @map("couple_id") @db.Uuid
+  userId          String?               @map("user_id") @db.Uuid
+  challengeId     String?               @map("challenge_id") @db.Uuid
+  participationId String?               @map("participation_id") @db.Uuid
+  pointType       CompetitionPointType  @map("point_type")
+  amount          Int
+  periodKey       String?               @map("period_key") @db.VarChar(20)
+  eventKey        String                @unique @map("event_key") @db.VarChar(180)
+  reason          String                @db.VarChar(180)
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  season          CompetitionSeason     @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  couple          Couple                @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  user            User?                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  challenge       CompetitionChallenge? @relation(fields: [challengeId], references: [id], onDelete: Restrict)
+  participation  ChallengeParticipation? @relation(fields: [participationId], references: [id], onDelete: Restrict)
+
+  @@index([seasonId, pointType, periodKey, coupleId])
+  @@index([seasonId, pointType, coupleId])
+  @@index([userId, pointType, createdAt])
+  @@map("competition_point_entries")
+}
+
+
+model ChallengeSubmission {
+  id              String                @id @default(uuid()) @db.Uuid
+  participationId String                @map("participation_id") @db.Uuid
+  userId          String                @map("user_id") @db.Uuid
+  response        Json
+  submittedAt     DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  participation   ChallengeParticipation @relation(fields: [participationId], references: [id], onDelete: Restrict)
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([participationId, userId])
+  @@index([userId, submittedAt])
+  @@map("challenge_submissions")
+}
+
+
+model CompetitionDivisionCycle {
+  id        String            @id @default(uuid()) @db.Uuid
+  seasonId  String            @map("season_id") @db.Uuid
+  startsAt  DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime          @map("ends_at") @db.Timestamptz(3)
+  createdById String          @map("created_by_id") @db.Uuid
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  season    CompetitionSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+
+  @@unique([seasonId, startsAt])
+  @@index([seasonId, endsAt])
+  @@map("competition_division_cycles")
 }

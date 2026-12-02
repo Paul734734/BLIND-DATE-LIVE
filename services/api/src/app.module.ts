@@ -12,6 +12,7 @@ import { ProfilesModule } from './profiles/profiles.module';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
 import { MatchingModule } from './matching/matching.module';
 import { CoupleModule } from './couple/couple.module';
+import { CompetitionModule } from './competition/competition.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { CoupleModule } from './couple/couple.module';
     QuestionnaireModule,
     MatchingModule,
     CoupleModule,
+    CompetitionModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

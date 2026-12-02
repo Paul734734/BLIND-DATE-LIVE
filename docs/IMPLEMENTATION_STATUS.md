@@ -12,6 +12,7 @@ Dernière revue : 1er décembre 2026.
 - Sprint 21 : questionnaire adaptatif versionné, réponses privées, administration API et écran Matching.
 - Sprint 22 : scoring déterministe versionné, seuil 90 %, exclusions, propositions réciproques et formation atomique du couple.
 - Sprint 23 : espace couple, messagerie texte persistante, blocage/signalement, dissolution et notifications internes.
+- Sprint 24 : moteur de compétition en cours ; saisons et défis versionnés, réponses privées des deux partenaires, validation serveur, registre XP/PCH, classements, divisions et écran membre initial.
 
 **BLIND DATE LIVE n'est pas prêt pour une ouverture publique.** Aucun fournisseur SMS ni paiement n'est connecté. La banque officielle de questions doit encore être publiée par la Direction. Les pondérations de scoring doivent être configurées et publiées avant le premier cycle. Les pièces jointes photo/vocales, WebSocket, notifications push, compétitions, lives, cadeaux, finale et administration visuelle restent à développer.
 
@@ -85,9 +86,35 @@ Présent : couple actif, conversation privée, messages texte, accusés de lectu
 
 Restant : photos et vocaux via stockage privé, WebSocket, notifications push et recette opérationnelle complète.
 
-## Phase 5 — Compétitions : non commencé
+## Sprint 24 — Compétitions et progression : en cours
 
-Restent les défis versionnés, auto-évaluation serveur, ledger XP/PCH/PCS, classements, snapshots, divisions, départages et qualifications. Les règles détaillées du cahier des charges doivent être reprises sans approximation.
+### Présent sur la branche `sprint/24-competition-engine`
+
+- Modèles Prisma et migrations PostgreSQL pour saisons, défis versionnés, participations, réponses privées et registre append-only.
+- Publication des saisons et défis ; le barème est verrouillé après publication.
+- Inscription d'un couple actif ; chaque partenaire transmet sa réponse privée une seule fois.
+- Évaluation administrative ; pour un défi individuel, le score du couple est la moyenne des deux notes et les seuils publiés déterminent réussite et victoire.
+- Barèmes XP/PCH du cahier, coefficient ×2 pour un défi principal et bonus du tournoi hebdomadaire.
+- Registre à clés d'événement uniques et annulations par écritures inverses auditées.
+- Classements hebdomadaire et saisonnier avec départages ; PCS est calculé comme la somme des PCH de la saison.
+- Divisions Bronze, Argent et Or ; cycle de deux semaines, minimum de trois défis validés, promotions et relégations selon les pourcentages du cahier.
+- Première interface membre connectée aux API pour défis, réponses, progression et classement hebdomadaire.
+- Console d'administration initiale : saisons, publication/activation/clôture, création/publication/fermeture de défis, consultation des réponses privées, validation des résultats, attribution du bonus hebdomadaire et application des cycles de division.
+
+### Restant avant clôture du sprint
+
+- CI complète verte sur le commit `e4047e5` : format, lint, typecheck, tests et build frontend ; génération/validation Prisma, migrations, typecheck, tests et build backend. Toute modification ultérieure doit repasser la CI.
+- Ajouter des tests HTTP d'intégration couvrant inscription, double réponse, évaluation, anti-doublon, annulation et mouvements de division.
+- Ajouter l'annulation des résultats et la consultation visuelle de l'historique d'audit dans le back-office.
+- Finaliser les recettes de départage, les cas de frontière de semaine Africa/Douala et les égalités de division.
+- Intégrer les critères d'éligibilité au live après disponibilité du module d'abonnement ; aucun couple ne doit être annoncé éligible sans vérification de ses deux abonnements.
+- Vérifier les écrans sur les largeurs 320, 390, 768, 1024, 1280 et 1920 px.
+
+## Phase 5 — Compétitions : en cours (Sprint 24)
+
+Présent : défis versionnés, réponses privées des partenaires, validation serveur, registre XP/PCH, PCS dérivé, classements hebdomadaire/saison, départages, divisions et mouvements idempotents.
+
+Restant : recette complète des barèmes, administration visuelle du tournoi et des cycles, snapshots/archives, sélection live éligible, qualifications de finale et tests anti-fraude/charge.
 
 ## Phase 6 — Lives, votes et cadeaux : non commencé
 
@@ -120,4 +147,4 @@ Voir `docs/ACCESS_REQUIREMENTS.md`. Aucun secret ne doit être transmis dans une
 
 ## Prochain chantier recommandé
 
-**Sprint 24 — Compétitions et progression.** Reprendre les règles détaillées du cahier des charges pour défis, validations serveur, XP/PCH/PCS, classements, divisions, départages et qualifications avant toute implémentation.
+**Finaliser le Sprint 24 — Compétitions et progression**, puis ouvrir le Sprint 25 — Paiements et registre financier, avec les adaptateurs CamPay/Maviance et les webhooks authentifiés.
